@@ -1,0 +1,10 @@
+# Dependencias
+node_modules/
+# Artefactos de build (se regeneran con gen/build.py + gen/assemble.py)
+gen/data.json
+# Vercel
+.vercel/
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
