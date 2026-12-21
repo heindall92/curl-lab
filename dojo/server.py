@@ -244,8 +244,9 @@ class Dojo(BaseHTTPRequestHandler):
         return data
 
     def send(self, code, text="", headers=None, ctype="text/plain; charset=utf-8"):
-        payload = text.encode("utf-8") if isinstance(text, str) else text
-        if payload and not payload.endswith(b"\n") and ctype.startswith("text/plain"):
+        raw = not isinstance(text, str)                      # un fichero se sirve byte a byte; a los mensajes se les pone \n final
+        payload = text if raw else text.encode("utf-8")
+        if payload and not raw and not payload.endswith(b"\n") and ctype.startswith("text/plain"):
             payload += b"\n"
         self.send_response(code)
         for k, v in (headers or {}).items():
@@ -314,6 +315,12 @@ class Dojo(BaseHTTPRequestHandler):
 
     def dispatch(self):
         r = self.route
+        self.__dict__.pop("_body", None)                     # la conexión se reutiliza: el cuerpo es de cada petición
+        try:
+            self.body()                                      # leerlo siempre: lo que quede sin leer se tomaría por otra petición
+        except (ValueError, OSError):
+            self.close_connection = True
+            return self.send(400, "400: el cuerpo no coincide con Content-Length o Transfer-Encoding.")
         try:
             if r == "/" and self.command in ("GET", "HEAD"):
                 return self.send(200, menu(self.headers.get("Host", "127.0.0.1:8080")))
@@ -512,13 +519,12 @@ class Dojo(BaseHTTPRequestHandler):
                 data = self.body()
                 existed = p in store
                 store[p] = data
-                code = 204 if existed else 201
                 if not data:
                     return self.send(201, "Creado %s pero VACÍO. ¿Olvidaste -T fichero (o --data-binary)?\n"
                                           "-X PUT solo cambia el verbo; no envía contenido." % p)
                 if p == "/dav/prueba.txt" and data.strip() == b"hola":
                     return self.send(201, "Resource /dav/prueba.txt has been created.\n" + flag(8))
-                return self.send(code if code == 201 else 201, "Resource %s has been created." % p)
+                return self.send(204 if existed else 201, "" if existed else "Resource %s has been created." % p)
             if m == "PROPFIND":
                 depth = self.headers.get("Depth")
                 if depth is None or depth.lower() == "infinity":
@@ -791,7 +797,7 @@ class Dojo(BaseHTTPRequestHandler):
             p = "/var/www/html" + posixpath.normpath(unquote(r))
             with LOCK:
                 c = STATE["vfs"].get(p)
-            return self.send(200, c) if c is not None else self.send(404, "404: %s no existe" % r)
+            return self.send(200, c.encode()) if c is not None else self.send(404, "404: %s no existe" % r)
         return self.not_found(r)
 
     def eco(self):
@@ -940,7 +946,7 @@ class Dojo(BaseHTTPRequestHandler):
             c = STATE["vfs"].get(resolved)
         if c is None:
             return self.send(404, "404: no existe %s" % resolved)
-        return self.send(200, c)
+        return self.send(200, c.encode())
 
     # --- shell falso del servidor (para eval, webshell e inyección) ---
     def fake_sh(self, line):

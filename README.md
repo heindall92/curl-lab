@@ -1,4 +1,9 @@
-<p align="center"><img src="docs/assets/header.svg" alt="Lab de curl · Aprende curl en pentesting web · OWASP Top 10 · WSTG · eWPT" width="100%"/></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/heroe-oscuro.webp"/>
+    <img src="docs/assets/heroe-claro.webp" alt="Lab de curl: un pangolín enroscado con escamas azules y verdes. Teclea el comando y mira qué línea de la petición pone cada pieza." width="100%"/>
+  </picture>
+</p>
 
 <p align="center">
   <b>Laboratorio de <code>curl</code> en el navegador: 98 ejercicios en los que tecleas tú el comando, ves la petición que sale y a qué línea va cada pieza; un Dojo de 16 retos para tu curl real, y 16 casos guiados más 100 tareas de auditoría sobre el OWASP Top 10 y la metodología WSTG.</b>
@@ -233,6 +238,8 @@ Las flags son deterministas y aparecen dentro del terminal simulado. Al meterlas
 
 ## <img src="docs/assets/icons/wand-sparkles.svg" width="20" height="20" valign="middle"/> Movimiento y diseño
 
+**¿Por qué un pangolín?** Se enrosca (*to curl up*), y sus escamas encajan como las piezas de un comando: método, cabeceras, cookies y cuerpo, cada una en su sitio.
+
 | Pieza | Comportamiento |
 |---|---|
 | Entrada de contenido | Entra con `ease-out` y una leve subida; las listas aparecen escalonadas. |
@@ -241,7 +248,7 @@ Las flags son deterministas y aparecen dentro del terminal simulado. Al meterlas
 | Nivel y XP | La barra de XP se rellena con una transición suave al sumar puntos. |
 | Movimiento reducido | Con `prefers-reduced-motion` se quitan los desplazamientos y los bucles; solo quedan los fundidos que ayudan a entender. |
 
-Oscuro casi negro frío (`#0e1116` / `#171b22`) o claro gris perla (`#f3f5f8` / `#ffffff`), con **un solo acento** (carmesí por defecto, 8 a elegir) y las recompensas en **verde**. Sombras suaves, sin bordes ni barras laterales de acento, sin rejillas de fondo y contraste de texto AA comprobado con axe-core. Iconos de **Lucide**. El interruptor de tema, el buscador, la zona de arrastre, las tarjetas de tareas, el calendario y las pestañas están adaptados de [Pin UI](https://github.com/shadcn-labs/Pin-UI) (MIT, ver [NOTICE](NOTICE)).
+Oscuro casi negro frío (`#0e1116` / `#171b22`) o claro gris perla (`#f3f5f8` / `#ffffff`), con **un solo acento** (cian por defecto, 8 a elegir) y las recompensas en **verde**. Sombras suaves, sin bordes ni barras laterales de acento, sin rejillas de fondo y contraste de texto AA comprobado con axe-core. Iconos de **Lucide**. El interruptor de tema, el buscador, la zona de arrastre, las tarjetas de tareas, el calendario y las pestañas están adaptados de [Pin UI](https://github.com/shadcn-labs/Pin-UI) (MIT, ver [NOTICE](NOTICE)).
 
 ## <img src="docs/assets/icons/rocket.svg" width="20" height="20" valign="middle"/> Arranque rápido
 
@@ -272,6 +279,7 @@ cd .. && node gen/docs.cjs   # enunciados y soluciones en docs/
 ```bash
 node tests/exercises.test.cjs    # cada solución resuelve su ejercicio y cada error típico no
 node tests/explain.test.cjs      # la heurística
+python3 tests/dojo_test.py       # el servidor del Dojo por una conexión reutilizada
 node tests/diff_real_curl.cjs    # la simulación frente a bash y curl 8.5 reales
 npm i --no-save playwright axe-core && npx playwright install chromium
 node tests/ui.test.cjs           # resuelve los ejercicios tecleando y recorre todas las vistas
@@ -300,6 +308,7 @@ curl-lab/
 │  ├─ practice.js      · terminal, ejercicios, Dojo, analizador, plan y perfil
 │  ├─ pin.js           · componentes adaptados de Pin UI
 │  ├─ practice.css     · estilos de la práctica
+│  ├─ img/             · logo, icono e imágenes de portada (van dentro del HTML)
 │  ├─ sim/             · motor de curl, servidor simulado, ejercicios y heurística
 │  ├─ docs.cjs         · genera enunciados y soluciones
 │  └─ assemble.py      · ensambla todo en index.html

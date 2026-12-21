@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Pangolin HTTP Lab mark</title>
+<desc id="desc">Minimal curled pangolin forming a C, with layered scales and a small cyan eye.</desc>
+<defs>
+  <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#35D6C2"/>
+    <stop offset=".55" stop-color="#159B91"/>
+    <stop offset="1" stop-color="#086B70"/>
+  </linearGradient>
+  <linearGradient id="belly" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#D9F7F1"/>
+    <stop offset="1" stop-color="#8BD8CC"/>
+  </linearGradient>
+</defs>
+<!-- curled silhouette -->
+<path d="M365 111c-49-43-129-48-191-13-72 41-110 126-91 206 17 70 76 112 147 111 65-1 116-42 119-96 2-43-27-76-68-79-35-2-63 19-64 50-1 21 13 38 34 41"
+ fill="none" stroke="#0B2430" stroke-width="76" stroke-linecap="round"/>
+<path d="M365 111c-49-43-129-48-191-13-72 41-110 126-91 206 17 70 76 112 147 111 65-1 116-42 119-96 2-43-27-76-68-79-35-2-63 19-64 50-1 21 13 38 34 41"
+ fill="none" stroke="url(#shell)" stroke-width="62" stroke-linecap="round"/>
+<!-- overlapping scale plates -->
+<g fill="#B7F3E8" stroke="#087A78" stroke-width="3" stroke-linejoin="round">
+ <path d="M178 83l30 4 15 28-29 17-28-19z"/>
+ <path d="M133 111l31 1 17 28-26 20-30-16z"/>
+ <path d="M103 153l29-8 23 23-19 27-32-7z"/>
+ <path d="M91 204l28-15 27 17-12 31-33 1z"/>
+ <path d="M98 258l31-19 29 13-7 32-32 9z"/>
+ <path d="M123 308l31-23 30 9 1 32-30 15z"/>
+ <path d="M164 345l29-25 31 5 8 31-26 21z"/>
+ <path d="M216 363l25-27 31-2 15 28-21 25z"/>
+ <path d="M274 353l18-29 30-10 21 23-14 29z"/>
+ <path d="M322 320l9-31 25-18 27 17-5 30z"/>
+ <path d="M347 266l-2-32 19-25 31 9 5 31z"/>
+ <path d="M345 210l-12-29 13-29 32 1 13 28z"/>
+ <path d="M315 160l-21-23 5-31 31-9 20 24z"/>
+ <path d="M267 129l-28-15-5-31 27-17 27 19z"/>
+</g>
+<!-- head and face -->
+<path d="M338 91c26-20 58-19 77-1 12 11 15 28 7 42-9 16-29 21-48 12l-27-13z" fill="#159B91" stroke="#0B2430" stroke-width="9" stroke-linejoin="round"/>
+<path d="M397 124l40 12-38 12c-10 3-19-3-19-12 0-8 7-14 17-12z" fill="#D9F7F1"/>
+<circle cx="383" cy="106" r="7" fill="#B8F8FF"/>
+<circle cx="383" cy="106" r="3" fill="#0B2430"/>
+<!-- tail detail -->
+<path d="M166 399c-18 18-40 24-59 13" fill="none" stroke="#0B2430" stroke-width="10" stroke-linecap="round"/>
+</svg>
