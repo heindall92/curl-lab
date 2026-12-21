@@ -21,6 +21,7 @@
   <img alt="Metodología WSTG" src="https://img.shields.io/badge/metodolog%C3%ADa-WSTG-7B4FD1?style=flat"/>
   <img alt="Ruta eWPT" src="https://img.shields.io/badge/ruta-eWPT-E07B39?style=flat"/>
   <img alt="98 ejercicios tecleados y 16 retos" src="https://img.shields.io/badge/98%20ejercicios-16%20retos-4C8DFF?style=flat"/>
+  <a href="https://github.com/heindall92/curl-lab/actions/workflows/pruebas.yml"><img alt="Pruebas" src="https://github.com/heindall92/curl-lab/actions/workflows/pruebas.yml/badge.svg?branch=main"/></a>
   <img alt="axe-core: 0 violaciones" src="https://img.shields.io/badge/axe--core-0%20violaciones-2E8B57?style=flat"/>
   <img alt="Interfaz ES/EN" src="https://img.shields.io/badge/UI-ES%20%2F%20EN-2E8B57?style=flat"/>
   <img alt="Offline, 0 peticiones a terceros" src="https://img.shields.io/badge/offline%20%C2%B7%20peticiones-0-2E8B57?style=flat"/>
@@ -56,26 +57,51 @@ Son **98 ejercicios de práctica + 16 retos del Dojo + 16 casos guiados + 100 ta
   <tbody>
     <tr>
       <td width="50%" valign="top"><code>├─ ◈ contenido:</code><br><br>
-        <sub><code>98 ejercicios tecleados · 16 retos del Dojo · 16 casos guiados · 10 auditorías · 100 tareas WSTG · 2 flags por ejercicio</code></sub>
+        <img src="docs/assets/stack/practica.svg" height="48" alt="Práctica">
+        <img src="docs/assets/stack/dojo.svg" height="48" alt="Dojo">
+        <img src="docs/assets/stack/casos.svg" height="48" alt="Casos guiados">
+        <img src="docs/assets/stack/auditoria.svg" height="48" alt="Auditorías">
+        <img src="docs/assets/stack/flags.svg" height="48" alt="Flags"><br>
+        <sub><code>98 ejercicios tecleados · 16 retos del Dojo · 16 casos guiados · 10 auditorías · 100 tareas WSTG</code></sub>
       </td>
       <td width="50%" valign="top"><code>├─ ⌕ metodología:</code><br><br>
-        <sub><code>OWASP Top 10:2021 · WSTG (INFO, CONF, IDNT, ATHN, ATHZ, SESS, INPV, ERRH/CRYP, BUSL, CLNT) · CWE · CVSS v3.1</code></sub>
+        <img src="docs/assets/stack/curl.svg" height="48" alt="curl">
+        <img src="docs/assets/stack/owasp.svg" height="48" alt="OWASP Top 10">
+        <img src="docs/assets/stack/wstg.svg" height="48" alt="WSTG">
+        <img src="docs/assets/stack/cwe.svg" height="48" alt="CWE">
+        <img src="docs/assets/stack/cvss.svg" height="48" alt="CVSS"><br>
+        <sub><code>curl 8.5 · OWASP Top 10:2021 · WSTG, 10 familias · CWE · CVSS v3.1</code></sub>
       </td>
     </tr>
     <tr>
       <td valign="top"><code>├─ ✦ aplicación:</code><br><br>
-        <sub><code>HTML · CSS · JavaScript · ES/EN · claro/oscuro · 8 acentos · iconos Lucide</code></sub>
+        <img src="docs/assets/stack/javascript.svg" height="48" alt="JavaScript">
+        <img src="docs/assets/stack/html.svg" height="48" alt="HTML">
+        <img src="docs/assets/stack/css.svg" height="48" alt="CSS">
+        <img src="docs/assets/stack/lucide.svg" height="48" alt="Lucide"><br>
+        <sub><code>JavaScript · HTML · CSS · Lucide · ES/EN · claro/oscuro · 8 acentos</code></sub>
       </td>
-      <td valign="top"><code>├─ ⚙ build:</code><br><br>
-        <sub><code>Python (gen/build.py + gen/assemble.py) → index.html con CSS y JS en línea</code></sub>
+      <td valign="top"><code>├─ ⚙ build_ci:</code><br><br>
+        <img src="docs/assets/stack/python.svg" height="48" alt="Python">
+        <img src="docs/assets/stack/nodejs.svg" height="48" alt="Node.js">
+        <img src="docs/assets/stack/git.svg" height="48" alt="Git">
+        <img src="docs/assets/stack/githubactions.svg" height="48" alt="GitHub Actions"><br>
+        <sub><code>Python · Node.js · Git · GitHub Actions</code></sub>
       </td>
     </tr>
     <tr>
       <td valign="top"><code>├─ ◉ pruebas:</code><br><br>
-        <sub><code>98 ejercicios resueltos tecleando · salida comparada con curl real · axe-core 0 violaciones</code></sub>
+        <img src="docs/assets/stack/pruebas.svg" height="48" alt="Pruebas del motor">
+        <img src="docs/assets/stack/diferencial.svg" height="48" alt="Comparación con curl real">
+        <img src="docs/assets/stack/navegador.svg" height="48" alt="Playwright">
+        <img src="docs/assets/stack/accesibilidad.svg" height="48" alt="axe-core"><br>
+        <sub><code>motor 137 · heurística 430 · 188 salidas iguales al curl real · Playwright · axe-core 0 violaciones</code></sub>
       </td>
       <td valign="top"><code>╰─ ⌁ seguridad:</code><br><br>
-        <sub><code>offline · simulación · cero peticiones de red · progreso solo en localStorage</code></sub>
+        <img src="docs/assets/stack/offline.svg" height="48" alt="Sin conexión">
+        <img src="docs/assets/stack/simulacion.svg" height="48" alt="Simulación">
+        <img src="docs/assets/stack/local.svg" height="48" alt="Datos en tu equipo"><br>
+        <sub><code>sin conexión · simulación · cero peticiones de red · progreso solo en localStorage</code></sub>
       </td>
     </tr>
   </tbody>
@@ -103,8 +129,10 @@ Son **98 ejercicios de práctica + 16 retos del Dojo + 16 casos guiados + 100 ta
 - [Movimiento y diseño](#-movimiento-y-diseño)
 - [Arranque rápido](#-arranque-rápido)
 - [Arquitectura](#-arquitectura)
-- [Pruebas](#-pruebas)
+- [Calidad](#-calidad)
 - [Privacidad y seguridad](#-privacidad-y-seguridad)
+- [Limitaciones conocidas](#-limitaciones-conocidas)
+- [Novedades de la 2.0.0](#-novedades-de-la-200)
 - [Estructura](#-estructura)
 - [Licencia](#-licencia)
 - [Autor](#-autor)
@@ -125,16 +153,16 @@ Son **98 ejercicios de práctica + 16 retos del Dojo + 16 casos guiados + 100 ta
 ```mermaid
 mindmap
   root((Lab de curl))
-    Practica
+    Práctica
       98 ejercicios tecleados
-      Pieza a pieza hasta la peticion
-      Que falta y que sobra
+      Pieza a pieza hasta la petición
+      Qué falta y qué sobra
     Dojo
       16 retos con flag
       Navegador o curl real
     Fundamentos de curl
       Cookies -c y -b
-      Metodo -X y cabeceras -H
+      Método -X y cabeceras -H
       --data-urlencode y -G
       Flujo CSRF GET token POST
       grep -oP para la flag
@@ -143,18 +171,18 @@ mindmap
       Cadena paso a paso
       Terminal simulado
       Flag de usuario y de root
-    Modo Auditoria
+    Modo Auditoría
       10 objetivos distintos
-      10 tareas por auditoria
-      Metodologia WSTG
+      10 tareas por auditoría
+      Metodología WSTG
       Sin pistas paso a paso
-    Gamificacion
+    Gamificación
       XP y niveles
       Aprendiz a Maestro OWASP
       Insignias en verde
-    Garantias
-      Un solo HTML sin conexion
-      Simulacion, nada real
+    Garantías
+      Un solo HTML sin conexión
+      Simulación, nada real
       ES e EN, claro y oscuro
       axe-core 0 violaciones
 ```
@@ -266,7 +294,40 @@ python3 assemble.py    # ensambla ../index.html con CSS y JS en línea
 cd .. && node gen/docs.cjs   # enunciados y soluciones en docs/
 ```
 
+| Comando | Qué hace |
+|---|---|
+| `python3 build.py` (en `gen/`) | Calcula las flags y escribe `data.json`. |
+| `python3 assemble.py` (en `gen/`) | Mete datos, motor, estilos e imágenes en `index.html`. |
+| `node gen/docs.cjs` | Escribe los enunciados y las soluciones en Markdown. |
+| `node gen/docs.cjs --check` | Falla si esos documentos no están al día (lo usa la CI). |
+| `python3 dojo/server.py` | Arranca el Dojo en `127.0.0.1:8080`. |
+
+Los comandos de las pruebas están en [Calidad](#-calidad).
+
 ## <img src="docs/assets/icons/network.svg" width="20" height="20" valign="middle"/> Arquitectura
+
+```mermaid
+flowchart LR
+    subgraph GEN[gen/]
+      C[content.py y audits.py<br/>casos y auditorías]
+      E[sim/engine.js<br/>bash y curl 8.5]
+      S[sim/server.js<br/>servidor simulado]
+      X[sim/exercises.js y explain.js<br/>ejercicios y heurística]
+      U[app.js, practice.js, pin.js<br/>interfaz]
+      I[img/<br/>logo e ilustraciones]
+    end
+    C --> B[build.py<br/>flags] --> D[(data.json)] --> A[assemble.py]
+    E & S & X & U & I --> A
+    A --> H[index.html]
+    H --> N((Navegador))
+    N <--> LS[(localStorage)]
+    X --> DC[docs.cjs] --> M[docs/*.md]
+    K((Tu curl)) <--> P[dojo/server.py]
+    P <-. mismas flags .-> S
+    E --> T[Pruebas del motor<br/>y comparación con curl real]
+    P --> T
+    H --> PW[Playwright y axe-core]
+```
 
 - **Un solo HTML.** Todo el CSS y el JavaScript van en línea en `index.html`; no hay dependencias en tiempo de ejecución ni peticiones de red.
 - **Contenido generado.** Los ejercicios y las auditorías se definen en `gen/content.py` y `gen/audits.py`; `gen/build.py` calcula las flags y escribe `data.json`, y `gen/assemble.py` lo inyecta junto con `styles.css` y `app.js` en el HTML final.
@@ -274,19 +335,28 @@ cd .. && node gen/docs.cjs   # enunciados y soluciones en docs/
 - **Motor de curl.** `gen/sim/` imita bash y curl 8.5 en JavaScript, y lleva un gemelo del servidor del Dojo.
 - **Simulación.** Los terminales muestran respuestas modeladas; **ninguna petición sale del navegador**.
 
-## <img src="docs/assets/icons/list-checks.svg" width="20" height="20" valign="middle"/> Pruebas
+## <img src="docs/assets/icons/flask-conical.svg" width="20" height="20" valign="middle"/> Calidad
+
+| Suite | Resultado | Qué comprueba |
+|---|---|---|
+| Ejercicios (`exercises.test.cjs`) | 137 comprobaciones | Cada solución resuelve su ejercicio y cada error típico no. |
+| Heurística (`explain.test.cjs`) | 430 comprobaciones | Qué es cada pieza del comando y qué aviso sale con cada error. |
+| Dojo (`dojo_test.py`) | 4 pruebas | El servidor responde bien por una conexión reutilizada, también al reemplazar ficheros. |
+| Curl real (`diff_real_curl.cjs`) | 188 iguales, 0 distintas, 2 omitidas | Ejecuta el mismo comando en bash con curl 8.5 y en la simulación, y compara la salida. |
+| Interfaz (`ui.test.cjs`) | 98 ejercicios, 15 vistas | Teclea las soluciones en Chromium y recorre las vistas en escritorio y móvil, claro y oscuro, ES y EN. |
+| Accesibilidad (`a11y.test.cjs`) | 0 violaciones | axe-core en 15 vistas, en claro y oscuro, a 1360 y 390 px. |
 
 ```bash
-node tests/exercises.test.cjs    # cada solución resuelve su ejercicio y cada error típico no
-node tests/explain.test.cjs      # la heurística
-python3 tests/dojo_test.py       # el servidor del Dojo por una conexión reutilizada
-node tests/diff_real_curl.cjs    # la simulación frente a bash y curl 8.5 reales
+node tests/exercises.test.cjs
+node tests/explain.test.cjs
+python3 tests/dojo_test.py
+node tests/diff_real_curl.cjs    # necesita curl 8.5 (Ubuntu 24.04) y Python 3.13
 npm i --no-save playwright axe-core && npx playwright install chromium
-node tests/ui.test.cjs           # resuelve los ejercicios tecleando y recorre todas las vistas
-node tests/a11y.test.cjs         # axe-core en claro y oscuro, móvil y escritorio
+node tests/ui.test.cjs
+node tests/a11y.test.cjs
 ```
 
-La comparación necesita curl 8.5 (Ubuntu 24.04) y Python 3.13. Se ejecutan solas en cada *pull request*.
+La [integración continua](.github/workflows/pruebas.yml) lo ejecuta todo en cada *pull request* y en cada cambio de `main`, y comprueba que `index.html` y los documentos están al día.
 
 ## <img src="docs/assets/icons/lock-keyhole.svg" width="20" height="20" valign="middle"/> Privacidad y seguridad
 
@@ -294,36 +364,60 @@ La comparación necesita curl 8.5 (Ubuntu 24.04) y Python 3.13. Se ejecutan sola
 - **Simulación, no ataque.** No hay ningún sistema real detrás; es material de estudio para el eWPT.
 - **Tu progreso es tuyo.** Flags y XP viven solo en el `localStorage` de tu navegador y se pueden borrar desde la propia app.
 
+## <img src="docs/assets/icons/triangle-alert.svg" width="20" height="20" valign="middle"/> Limitaciones conocidas
+
+- **La terminal del navegador es una imitación.** Entiende `curl`, tuberías, redirecciones, variables, bucles `for` y utilidades de texto como `grep`, `base64` o `jq`. No están `nmap`, `wget` ni `python3`, y solo habla con los servidores del lab. Para lo demás está el Dojo con tu curl.
+- **Imita curl 8.5.** Con otra versión, algún mensaje de `-v` o de error puede cambiar.
+- **En los casos guiados y las auditorías no tecleas.** Su terminal enseña una respuesta ya escrita. Donde tecleas tú es en Práctica y en el Dojo.
+- **Las flags están en el código.** El repositorio es público y las flags son siempre las mismas: sirven para aprender, no para un examen ni una competición.
+- **El progreso vive en un solo navegador.** Si borras sus datos, se pierde.
+- **Las pruebas automáticas usan Chromium.** En Firefox y Safari no hay pruebas automáticas.
+
+## <img src="docs/assets/icons/history.svg" width="20" height="20" valign="middle"/> Novedades de la 2.0.0
+
+- **Práctica:** 98 ejercicios en los que tecleas tú, con la petición a la vista y las piezas del comando explicadas.
+- **Dojo:** 16 retos con flag, en la web o con tu curl.
+- **Analizador, plan de estudio y perfil.**
+- **Guía, enunciados y soluciones** en Markdown y PDF.
+- **El pangolín:** portada en claro y oscuro, logo e icono.
+
+El detalle está en [CHANGELOG.md](CHANGELOG.md).
+
 ## <img src="docs/assets/icons/folder-tree.svg" width="20" height="20" valign="middle"/> Estructura
 
 ```
 curl-lab/
-├─ index.html          · la aplicación completa (offline, un solo fichero)
-├─ gen/                · fuentes para regenerar el HTML
-│  ├─ content.py       · fundamentos + 16 ejercicios guiados
-│  ├─ audits.py        · generador de las 10 auditorías WSTG
-│  ├─ build.py         · calcula flags y datos → data.json
-│  ├─ styles.css       · estilos
-│  ├─ app.js           · navegación, casos, auditorías y ajustes
-│  ├─ practice.js      · terminal, ejercicios, Dojo, analizador, plan y perfil
-│  ├─ pin.js           · componentes adaptados de Pin UI
-│  ├─ practice.css     · estilos de la práctica
-│  ├─ img/             · logo, icono e imágenes de portada (van dentro del HTML)
-│  ├─ sim/             · motor de curl, servidor simulado, ejercicios y heurística
-│  ├─ docs.cjs         · genera enunciados y soluciones
-│  └─ assemble.py      · ensambla todo en index.html
-├─ shots/              · capturas (claro, oscuro, móvil)
-├─ dojo/server.py      · el Dojo para tu curl real
-├─ tests/              · pruebas
-├─ docs/               · guía, enunciados y soluciones (.md y .pdf)
-├─ README.md
-├─ NOTICE
-└─ LICENSE
+│
+├── 📦 index.html                 La aplicación completa, en un solo fichero
+├── 🧩 gen/                       Fuentes
+│   ├── content.py                Fundamentos y 16 casos guiados
+│   ├── audits.py                 10 auditorías WSTG
+│   ├── build.py · assemble.py    Generan index.html
+│   ├── docs.cjs                  Genera enunciados y soluciones
+│   ├── app.js                    Navegación, casos, auditorías y ajustes
+│   ├── practice.js               Terminal, ejercicios, Dojo, analizador, plan y perfil
+│   ├── pin.js                    Componentes adaptados de Pin UI
+│   ├── styles.css · practice.css Estilos
+│   ├── img/                      Logo, icono e ilustraciones
+│   └── sim/
+│       ├── engine.js             bash y curl 8.5
+│       ├── server.js             Servidor simulado, gemelo del Dojo
+│       ├── exercises.js          Los 98 ejercicios
+│       └── explain.js            Heurística
+│
+├── 🥋 dojo/server.py             El Dojo para tu curl real
+├── 🧪 tests/                     Motor, heurística, Dojo, curl real, interfaz y accesibilidad
+├── 📄 docs/                      Guía, enunciados y soluciones (.md y .pdf), e iconos del README
+├── 🖼️ shots/                     Capturas
+├── ⚙️ .github/workflows/         pruebas.yml
+└── CHANGELOG.md · NOTICE · LICENSE
 ```
 
 ## <img src="docs/assets/icons/scale.svg" width="20" height="20" valign="middle"/> Licencia
 
-[MIT](LICENSE) © Yoandy Ramírez Delgado.
+Distribuido bajo licencia [MIT](LICENSE) · © Yoandy Ramírez Delgado.
+
+Componentes de terceros: [Pin UI](https://github.com/shadcn-labs/Pin-UI) (MIT), iconos de [Lucide](https://lucide.dev) (ISC) y logotipos de [Simple Icons](https://simpleicons.org) (CC0) en la ficha `curl-lab.yaml`, cuyas marcas pertenecen a sus titulares. Las ilustraciones y el logo del pangolín se generaron con ChatGPT. Detalle en [NOTICE](NOTICE).
 
 ## <img src="docs/assets/icons/user-round.svg" width="20" height="20" valign="middle"/> Autor
 
