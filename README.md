@@ -238,7 +238,7 @@ Las flags son deterministas y aparecen dentro del terminal simulado. Al meterlas
 
 ## <img src="docs/assets/icons/wand-sparkles.svg" width="20" height="20" valign="middle"/> Movimiento y diseño
 
-**¿Por qué un pangolín?** Se enrosca (*to curl up*), y sus escamas encajan como las piezas de un comando: método, cabeceras, cookies y cuerpo, cada una en su sitio.
+**¿Por qué un pangolín?** Se enrosca (*to curl up*), y sus escamas encajan como las piezas de un comando: método, cabeceras, cookies y cuerpo, cada una en su sitio. Las ilustraciones y el logo se generaron con ChatGPT (ver [NOTICE](NOTICE)).
 
 | Pieza | Comportamiento |
 |---|---|

@@ -10,7 +10,7 @@ data=open('data.json',encoding='utf-8').read()
 # las imágenes van dentro del HTML: el lab es un solo fichero y funciona sin conexión
 def b64(p): return base64.b64encode(open(p,'rb').read()).decode()
 for n in ('oscuro','claro'): css=css.replace('__HEROE_'+n.upper()+'__','data:image/webp;base64,'+b64('img/heroe-'+n+'.webp'))
-LOGO='<img src="data:image/svg+xml;base64,'+b64('img/logo.svg')+'" alt="" width="34" height="34">'
+LOGO=''.join('<img class="logo-'+n+'" src="data:image/svg+xml;base64,'+b64('img/logo-'+n+'.svg')+'" alt="" width="34" height="34">' for n in ('oscuro','claro'))
 
 shell = '''<!doctype html>
 <html lang="es" data-theme="dark" data-accent="cyan">

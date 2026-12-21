@@ -23,7 +23,9 @@ const VIEWS = ['home', 'practice', 'px/m4-05', 'sandbox', 'dojo', 'analyze', 'pl
   let w = await open({ viewport: { width: 1360, height: 860 } });
   await to(w, 'dojo'); assert(!await w.evaluate(k => (JSON.parse(localStorage.getItem(k)) || {}).welcomed, KEY));
   await w.evaluate(() => document.querySelector('.skip').click()); await w.waitForTimeout(60);
-  assert.match(await w.textContent('h1'), /Dojo/); assert.equal(await w.evaluate(() => document.activeElement.id), 'main'); await w.close();
+  assert.match(await w.textContent('h1'), /Dojo/); assert.equal(await w.evaluate(() => document.activeElement.id), 'main'); 
+  await w.click('#btn-set'); await w.locator('#modal button', { hasText: 'Cerrar' }).click();
+  assert(await w.evaluate(k => JSON.parse(localStorage.getItem(k)).welcomed, KEY), 'cerrar un diálogo con su botón sí cuenta'); await w.close();
 
   // 1 · bienvenida, resolver todo, persistencia
   let p = await open({ viewport: { width: 1360, height: 860 } });
