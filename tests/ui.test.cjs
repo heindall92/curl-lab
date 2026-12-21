@@ -43,6 +43,14 @@ const VIEWS = ['home', 'practice', 'px/m4-05', 'sandbox', 'dojo', 'analyze', 'pl
   await type(p, 'curl $U/eco'); assert(await p.$('.coach')); await type(p, 'curl $U/eco'); assert(await p.$('.hints li'));
   await type(p, "echo '<img src=x onerror=window.PWN=1>'"); assert.equal(await p.evaluate(() => window.PWN), undefined);
   assert.equal(await p.$('.tx-out img'), null);
+  // 3b · tocar una pieza enciende la línea que ha puesto en la petición real
+  await to(p, 'sandbox'); await type(p, "curl -s -H 'X-Uno: 1' -H 'X-Dos: 2' -b 'a=b' -d 'q=1' $U/eco");
+  const lit = async raw => { await p.click(`.an-w:has(code:text-is("${raw}"))`); return p.$$eval('.anat.hit code', x => x.map(e => e.textContent)); };
+  assert.deepEqual(await lit("'X-Dos: 2'"), ['X-Dos: 2']);
+  assert.deepEqual(await lit('-b'), ['Cookie: a=b']);
+  assert.deepEqual(await lit('$U/eco'), ['POST /eco HTTP/1.1', 'Host: 127.0.0.1:8080']);
+  assert((await lit("'q=1'")).includes('q=1')); assert.deepEqual(await lit('-s'), []);
+  await type(p, 'pwd'); await to(p, 'px/m1-03');
   // 4 · buscador, analizador, plan, idioma, tema
   await p.keyboard.press('Control+k'); await p.fill('#s-q', 'cookie-jar'); await p.keyboard.press('Enter'); await p.waitForTimeout(80);
   assert.match(p.url(), /cheat/);

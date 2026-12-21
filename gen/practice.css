@@ -28,7 +28,7 @@ button{-webkit-tap-highlight-color:transparent;font-family:inherit}
 .modrow .bar{height:6px}
 @media(hover:hover) and (pointer:fine){.modrow:hover{background:var(--surface-2)}}
 .pr-top{display:flex;gap:18px;align-items:center;margin:18px 0}.pr-top .progwrap{flex:1;margin:0}
-.today{margin:14px 0}.today svg{vertical-align:-3px}
+.today-l{margin:14px 0}.today-l svg{vertical-align:-3px}
 
 /* ejercicio */
 .px-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.px-nav{display:flex}
@@ -60,6 +60,10 @@ button{-webkit-tap-highlight-color:transparent;font-family:inherit}
 @media(pointer:coarse){.tx-keys{display:flex}.tx-in textarea{font-size:16px}}
 
 /* analizador y anatomía */
+.an{display:flex;flex-direction:column}.an-body{display:contents}.an-req{margin-top:14px}.an.ran .an-issues{order:3}
+.an-req h4{font-size:13px;color:var(--faint);font-weight:650;margin:14px 0 5px}.an-req h4:first-child{margin-top:0}
+.anat{transition:opacity .18s var(--ease-out),background-color .18s var(--ease-out)}.lit .anat{opacity:.45}.lit .anat.hit{opacity:1;background:color-mix(in srgb,var(--rc,var(--text)) 16%,transparent)}
+@media(max-width:560px){.code pre{white-space:pre-wrap;overflow-wrap:anywhere}}
 .an{padding:14px 16px}.an-empty,.an-where{font-size:14px;color:var(--muted)}.an-where{min-height:3em;margin-top:9px}
 .an-words{display:flex;flex-wrap:wrap;gap:6px}
 .an-w{display:grid;justify-items:start;border:0;background:var(--surface-2);border-radius:9px;padding:5px 9px;cursor:pointer;color:var(--rc,var(--muted));max-width:100%;transition:transform .14s var(--ease-out)}

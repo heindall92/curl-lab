@@ -243,7 +243,7 @@ button{-webkit-tap-highlight-color:transparent;font-family:inherit}
 .modrow .bar{height:6px}
 @media(hover:hover) and (pointer:fine){.modrow:hover{background:var(--surface-2)}}
 .pr-top{display:flex;gap:18px;align-items:center;margin:18px 0}.pr-top .progwrap{flex:1;margin:0}
-.today{margin:14px 0}.today svg{vertical-align:-3px}
+.today-l{margin:14px 0}.today-l svg{vertical-align:-3px}
 
 /* ejercicio */
 .px-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.px-nav{display:flex}
@@ -275,6 +275,10 @@ button{-webkit-tap-highlight-color:transparent;font-family:inherit}
 @media(pointer:coarse){.tx-keys{display:flex}.tx-in textarea{font-size:16px}}
 
 /* analizador y anatomía */
+.an{display:flex;flex-direction:column}.an-body{display:contents}.an-req{margin-top:14px}.an.ran .an-issues{order:3}
+.an-req h4{font-size:13px;color:var(--faint);font-weight:650;margin:14px 0 5px}.an-req h4:first-child{margin-top:0}
+.anat{transition:opacity .18s var(--ease-out),background-color .18s var(--ease-out)}.lit .anat{opacity:.45}.lit .anat.hit{opacity:1;background:color-mix(in srgb,var(--rc,var(--text)) 16%,transparent)}
+@media(max-width:560px){.code pre{white-space:pre-wrap;overflow-wrap:anywhere}}
 .an{padding:14px 16px}.an-empty,.an-where{font-size:14px;color:var(--muted)}.an-where{min-height:3em;margin-top:9px}
 .an-words{display:flex;flex-wrap:wrap;gap:6px}
 .an-w{display:grid;justify-items:start;border:0;background:var(--surface-2);border-radius:9px;padding:5px 9px;cursor:pointer;color:var(--rc,var(--muted));max-width:100%;transition:transform .14s var(--ease-out)}
@@ -3197,7 +3201,7 @@ button{-webkit-tap-highlight-color:transparent;font-family:inherit}
     'form-string': ['form', 'Un campo multipart con el valor literal (sin @, <, ni ;).', 'A multipart field with a literal value (no @, <, or ;).'],
     user: ['auth', 'Cabecera Authorization: Basic base64(usuario:clave).', 'Header Authorization: Basic base64(user:password).'],
     'oauth2-bearer': ['auth', 'Cabecera Authorization: Bearer <token>.', 'Header Authorization: Bearer <token>.'],
-    cookie: ['cookie', 'Cabecera Cookie:. Si el valor no tiene =, es un FICHERO del que leer cookies.', 'Cookie: header. If the value has no =, it is a FILE to read cookies from.'],
+    cookie: ['cookie', 'La cabecera `Cookie`. Si el valor no tiene =, es un FICHERO del que leer cookies.', 'The `Cookie` header. If the value has no =, it is a FILE to read cookies from.'],
     'cookie-jar': ['jar', 'No va en la petición: al terminar, curl GUARDA aquí las Set-Cookie recibidas.', 'Not in the request: when done, curl SAVES received Set-Cookie headers here.'],
     'user-agent': ['header', 'Cabecera User-Agent.', 'User-Agent header.'],
     referer: ['header', 'Cabecera Referer.', 'Referer header.'],
@@ -4260,7 +4264,7 @@ function analyzerHTML(line, env) {
     h += '<div class="an-words">' + r.words.map(function (w, i) {
       var role = w.role === 'value' ? (XP.WHERE[w.of] || ['value'])[0] : w.role, name = XP.ROLE[role] || XP.ROLE.value;
       return '<button type="button" class="an-w r-' + role + (w.role === 'value' ? ' val' : '') + '" data-w="' + i + '"><code>' + esc(w.raw) + '</code><small>' + esc(w.role === 'value' ? tx('valor', 'value') : tx(name.es, name.en)) + '</small></button>';
-    }).join('') + '</div><p class="an-where" data-where>' + tx('Toca una pieza para ver a dónde va.', 'Tap a piece to see where it goes.') + '</p>';
+    }).join('') + '</div><p class="an-where" data-where>' + tx('Toca una pieza: se enciende la línea de la petición que ha puesto.', 'Tap a piece: the request line it produced lights up.') + '</p>';
   }
   h += issuesHTML(r.issues);
   return h;
@@ -4270,12 +4274,29 @@ function issuesHTML(list) {
   var nm = { error: tx('Error', 'Error'), warn: tx('Ojo', 'Careful'), tip: tx('Consejo', 'Tip') };
   return '<ul class="an-issues">' + list.map(function (x) { return '<li class="sev-' + x.sev + '"><b>' + nm[x.sev] + '</b><span>' + md(tx(x.es, x.en)) + '</span></li>'; }).join('') + '</ul>';
 }
-function analyzerWire(root, line, env) {
+/* Enciende en la petición real las líneas que ha puesto la pieza `w` (null = apagar) */
+var HDR_OF = { 'user-agent': 'user-agent', referer: 'referer' };
+function mark(req, w) {
+  var rows = [].slice.call(req.querySelectorAll('[data-src]')), role = '', name = '';
+  if (w) {
+    role = w.role === 'value' ? (XP.WHERE[w.of] || [''])[0] : w.role;
+    if (role === 'header') { var m = /^([\w-]+)\s*:/.exec(w.value || ''); name = w.role === 'value' && HDR_OF[w.of] || (w.role === 'value' && m ? m[1].toLowerCase() : ''); }
+  }
+  var hits = !role || role === 'output' ? [] : rows.filter(function (r, i) {
+    if (role === 'url' && i === 0) return true;                             // la línea de petición lleva siempre la ruta de la URL
+    return r.classList.contains('r-' + role) && (!name || r.textContent.toLowerCase().indexOf(name + ':') === 0);
+  });
+  req.classList.toggle('lit', hits.length > 0);
+  rows.forEach(function (r) { r.classList.toggle('hit', hits.indexOf(r) >= 0); });
+  return hits.length;
+}
+function analyzerWire(root, line, env, req) {
   var words = XP.explain(line, env).words, out = root.querySelector('[data-where]');
   root.querySelectorAll('[data-w]').forEach(function (b) {
     function show() {
       var w = words[+b.getAttribute('data-w')], wh = w.role === 'value' && XP.WHERE[w.of] ? { es: XP.WHERE[w.of][1], en: XP.WHERE[w.of][2] } : w.where;
       root.querySelectorAll('[data-w]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      if (req) mark(req, w);
       out.innerHTML = '<code>' + esc(w.raw) + '</code> → ' + (wh ? md(tx(wh.es, wh.en)) : tx('Lo procesa bash, no curl.', 'Handled by bash, not curl.')) + (w.value !== w.raw && w.value ? ' <span class="faint">' + tx('curl recibe:', 'curl receives:') + ' <code>' + esc(w.value) + '</code></span>' : '');
     }
     b.onclick = show; b.onfocus = show; b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(); });
@@ -4284,17 +4305,17 @@ function analyzerWire(root, line, env) {
 
 /* ---------------------------------------------------------------- terminal */
 var KEYS_ROW = ["'", '"', '$', '-', '/', '|', '&', ';', '@', '=', '\\', '{', '}', '%'];
-function termHTML(id) {
+function termHTML(id, mid) {
   return '<section class="tx" id="' + id + '" aria-label="' + tx('Terminal', 'Terminal') + '"><div class="tx-bar"><i></i><i></i><i></i><span>kali@kali: ~</span><button type="button" class="tx-tool" data-clear title="' + tx('Limpiar la pantalla (Ctrl+L)', 'Clear the screen (Ctrl+L)') + '">' + tx('Limpiar', 'Clear') + '</button><button type="button" class="tx-tool" data-reset title="' + tx('Terminal nueva: borra ficheros, cookies y variables y reinicia el servidor', 'New terminal: wipes files, cookies and variables and resets the server') + '">' + tx('Reiniciar', 'Reset') + '</button></div>' +
     '<div class="tx-out" role="log" aria-live="polite" tabindex="0"></div>' +
     '<div class="tx-in"><label for="' + id + '-i" class="tx-ps" aria-hidden="true">$</label><textarea id="' + id + '-i" rows="1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="' + tx('Escribe un comando y pulsa Enter', 'Type a command and press Enter') + '" placeholder="curl …"></textarea><button type="button" class="btn pri tx-run" data-run>' + tx('Ejecutar', 'Run') + '</button></div>' +
-    '<div class="tx-keys" aria-label="' + tx('Teclas rápidas', 'Quick keys') + '"><button type="button" data-hist="-1" aria-label="' + tx('Comando anterior', 'Previous command') + '">↑</button>' + KEYS_ROW.map(function (k) { return '<button type="button" data-k="' + esc(k).replace(/"/g, '&quot;') + '">' + esc(k) + '</button>'; }).join('') + '</div></section>' +
-    '<section class="an card soft" id="' + id + '-an"><h3>' + ic('zap') + ' ' + tx('Tu comando, pieza a pieza', 'Your command, piece by piece') + '</h3><div data-an></div></section>';
+    '<div class="tx-keys" aria-label="' + tx('Teclas rápidas', 'Quick keys') + '"><button type="button" data-hist="-1" aria-label="' + tx('Comando anterior', 'Previous command') + '">↑</button>' + KEYS_ROW.map(function (k) { return '<button type="button" data-k="' + esc(k).replace(/"/g, '&quot;') + '">' + esc(k) + '</button>'; }).join('') + '</div></section>' + (mid || '') +
+    '<section class="an card soft" id="' + id + '-an"><h3>' + ic('zap') + ' ' + tx('Tu comando, pieza a pieza', 'Your command, piece by piece') + '</h3><div class="an-body" data-an></div><div class="an-req" data-anat>' + anatomyHTML(null) + '</div></section>';
 }
 function termWire(id, opt) {
-  var root = el(id), out = root.querySelector('.tx-out'), inp = root.querySelector('textarea'), an = el(id + '-an').querySelector('[data-an]');
+  var root = el(id), out = root.querySelector('.tx-out'), inp = root.querySelector('textarea'), card = el(id + '-an'), an = card.querySelector('[data-an]'), req = card.querySelector('[data-anat]');
   var T0 = { sh: opt.shell || newShell(), hist: [], hi: 0, draft: '' }, tm;
-  function live() { an.innerHTML = analyzerHTML(inp.value, T0.sh.env); analyzerWire(an, inp.value, T0.sh.env); }
+  function live() { card.classList.remove('ran'); mark(req, null); an.innerHTML = analyzerHTML(inp.value, T0.sh.env); analyzerWire(an, inp.value, T0.sh.env); }
   function grow() { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 180) + 'px'; }
   function set(v) { inp.value = v; grow(); live(); }
   function line(html, cls) { var d = document.createElement('div'); d.className = 'tl ' + (cls || ''); d.innerHTML = html; out.appendChild(d); return d; }
@@ -4314,7 +4335,8 @@ function termWire(id, opt) {
     captureFlags(rec.text);
     if (opt.onRun) opt.onRun(rec, T0);
     // el análisis se queda con lo que acabas de ejecutar hasta que vuelvas a teclear
-    an.innerHTML = analyzerHTML(cmd, T0.sh.env); analyzerWire(an, cmd, T0.sh.env);
+    an.innerHTML = analyzerHTML(cmd, T0.sh.env); analyzerWire(an, cmd, T0.sh.env, req);
+    if (rec.transfers.length) { req.innerHTML = anatomyHTML(rec); card.classList.add('ran'); }
     while (out.childNodes.length > 400) out.removeChild(out.firstChild);
     out.scrollTop = out.scrollHeight;
   }
@@ -4356,10 +4378,10 @@ function anatomyHTML(rec) {
   var tr = rec && rec.transfers && rec.transfers[rec.transfers.length - 1];
   if (!tr) return '<p class="muted">' + tx('Ejecuta un curl y aquí verás la petición que salió, línea a línea, con la opción que puso cada una.', 'Run a curl and you will see here the request that was sent, line by line, with the option behind each one.') + '</p>';
   var q = tr.req, s = tr.res, opts = optsOf(rec.cmd, {});
-  function row(txt, src, cls) { var role = SRC_ROLE[src] || 'body'; return '<div class="anat r-' + role + (cls || '') + '"><code>' + (esc(txt) || '&nbsp;') + '</code><span class="anat-src">' + esc(src === 'default' ? tx('curl, por defecto', 'curl, by default') : src === 'url' ? tx('la URL', 'the URL') : src) + '</span></div>'; }
+  function row(txt, src, cls) { var role = SRC_ROLE[src] || 'body'; return '<div class="anat r-' + role + (cls || '') + '" data-src="' + esc(src) + '"><code>' + (esc(txt) || '&nbsp;') + '</code><span class="anat-src">' + esc(src === 'default' ? tx('curl, por defecto', 'curl, by default') : src === 'url' ? tx('la URL', 'the URL') : src) + '</span></div>'; }
   var bodyHdr = q.headers.filter(function (h) { return /^content-length$/i.test(h.n); })[0];
   var msrc = opts.request ? '-X' : opts.head ? '-I' : bodyHdr ? bodyHdr.src : opts.get ? '-G' : 'default';
-  var h = '<h4>' + tx('Lo que envías', 'What you send') + (rec.transfers.length > 1 ? ' <span class="faint">(' + tx('última de ', 'last of ') + rec.transfers.length + ')</span>' : '') + '</h4><div class="anat-box">';
+  var h = '<h4>' + tx('La petición que ha salido', 'The request that was sent') + (rec.transfers.length > 1 ? ' <span class="faint">(' + tx('última de ', 'last of ') + rec.transfers.length + ')</span>' : '') + '</h4><div class="anat-box">';
   h += row(q.method + ' ' + q.path + ' HTTP/1.1', msrc) + q.headers.map(function (x) { return row(x.n + ': ' + x.v, x.src || 'default'); }).join('');
   h += '<div class="anat gap"><code>' + tx('(línea en blanco: aquí acaban las cabeceras)', '(blank line: headers end here)') + '</code></div>';
   if (q.body != null) h += row(String(q.body).slice(0, 1500), bodyHdr ? bodyHdr.src : '-d', ' anat-body');
@@ -4409,9 +4431,8 @@ function renderPx(id) {
   h += '<div id="px-ok"></div><div class="px-grid"><div class="px-l">' + liquidTabs('pxt', [
     { id: 'goal', label: tx('Enunciado', 'Task'), html: goalHTML(ex) },
     { id: 'hints', label: tx('Pistas', 'Hints'), html: '<div data-hints>' + hintsHTML(ex) + '</div>' },
-    { id: 'anat', label: tx('Anatomía', 'Anatomy'), html: '<div data-anat>' + anatomyHTML(null) + '</div>' },
     { id: 'sol', label: tx('Solución', 'Solution'), html: '<div data-solbox>' + solutionHTML(ex) + '</div>' }
-  ], 'goal') + '</div><div class="px-r">' + termHTML('pxterm') + '<div id="px-coach" aria-live="polite"></div></div></div></div>';
+  ], 'goal') + '</div><div class="px-r">' + termHTML('pxterm', '<div id="px-coach" aria-live="polite"></div>') + '</div></div></div>';
   el('main').innerHTML = h;
   liquidWire(el('pxt')); wireGo(el('main'));
   PXS = { ex: ex, runs: [], fails: 0, last: null };
@@ -4434,7 +4455,6 @@ function onPxRun(rec, term) {
   var ex = PXS.ex; PXS.runs.push(rec); PXS.last = rec;
   var ctx = { last: rec, runs: PXS.runs, env: term.sh.env, fs: term.sh.fs }, pass = false;
   try { pass = !!ex.check(ctx); } catch (e) { pass = false; }
-  el('main').querySelector('[data-anat]').innerHTML = anatomyHTML(rec);
   var co = el('px-coach');
   if (pass) { co.innerHTML = ''; solve(ex); return; }
   var isTry = !!rec.error || rec.steps.some(function (s) { return s.argv[0] === 'curl'; });
@@ -4445,7 +4465,7 @@ function onPxRun(rec, term) {
   var ic2 = { miss: tx('Falta', 'Missing'), extra: tx('Sobra', 'Extra'), swap: tx('Cambia', 'Swap'), path: tx('Ruta', 'Path') };
   var last = state.hints[ex.id] ? ex.hints[state.hints[ex.id] - 1] : null;
   co.innerHTML = '<div class="coach card soft"><h3>' + ic('target') + ' ' + tx('Todavía no', 'Not yet') + '</h3>' +
-    (tips.length ? '<ul class="an-issues">' + tips.map(function (t) { return '<li class="c-' + t.t + '"><b>' + ic2[t.t] + '</b><span>' + md(tx(t.es, t.en)) + '</span></li>'; }).join('') + '</ul>' : '<p class="muted">' + (rec.error ? tx('bash no llegó a ejecutarlo. Mira el aviso de arriba.', 'bash never ran it. See the notice above.') : tx('Las piezas parecen las correctas: revisa los valores, las comillas y el orden. En «Anatomía» ves lo que salió de verdad.', 'The pieces look right: check values, quotes and order. "Anatomy" shows what was really sent.')) + '</p>') +
+    (tips.length ? '<ul class="an-issues">' + tips.map(function (t) { return '<li class="c-' + t.t + '"><b>' + ic2[t.t] + '</b><span>' + md(tx(t.es, t.en)) + '</span></li>'; }).join('') + '</ul>' : '<p class="muted">' + (rec.error ? tx('bash no llegó a ejecutarlo. Mira el aviso de arriba.', 'bash never ran it. See the notice above.') : tx('Las piezas parecen las correctas: revisa los valores, las comillas y el orden. Debajo tienes la petición que salió de verdad.', 'The pieces look right: check values, quotes and order. The request really sent is right below.')) + '</p>') +
     (hintNow && last ? '<p class="coach-hint">' + ic('help') + '<span>' + md(tx(last.es, last.en)) + '</span></p>' : '') + '</div>';
 }
 function solve(ex) {
@@ -4470,8 +4490,8 @@ function okBox(ex, animate) {
 
 /* ---------------------------------------------------------------- vista: terminal libre */
 function renderSandbox() {
-  el('main').innerHTML = '<div class="fade"><h1 class="title">' + tx('Terminal libre', 'Free terminal') + '</h1><p class="lead">' + tx('Sin enunciado ni corrección: prueba, rompe y mira la petición. `curl $U/` enseña todo lo que hay en el servidor.', 'No task, no checking: try, break and look at the request. `curl $U/` lists everything on the server.').replace(/`([^`]+)`/g, '<code>$1</code>') + '</p><div class="sb">' + termHTML('sbterm') + '<section class="card soft"><h3>' + ic('list') + ' ' + tx('Anatomía de la última petición', 'Anatomy of the last request') + '</h3><div data-anat>' + anatomyHTML(null) + '</div></section></div></div>';
-  termWire('sbterm', { onRun: function (rec) { el('main').querySelector('[data-anat]').innerHTML = anatomyHTML(rec); } });
+  el('main').innerHTML = '<div class="fade"><h1 class="title">' + tx('Terminal libre', 'Free terminal') + '</h1><p class="lead">' + tx('Sin enunciado ni corrección: prueba, rompe y mira la petición. `curl $U/` enseña todo lo que hay en el servidor.', 'No task, no checking: try, break and look at the request. `curl $U/` lists everything on the server.').replace(/`([^`]+)`/g, '<code>$1</code>') + '</p><div class="sb">' + termHTML('sbterm') + '</div></div>';
+  termWire('sbterm', {});
 }
 
 /* ---------------------------------------------------------------- vista: Dojo */
@@ -4610,7 +4630,7 @@ function renderHome() {
   var d = doneCount(PX.EX), nx = nextEx(), m = nx && PX.MODULES.filter(function (x) { return x.id === nx.mod; })[0], today = (state.plan[ymd(new Date())] || []);
   var h = '<div class="fade"><h1 class="title">' + (state.name ? tx('Hola, ', 'Hi, ') + esc(state.name) : tx('Aprende curl tecleándolo', 'Learn curl by typing it')) + '</h1><p class="lead">' + tx('Lees, tecleas, ves la petición que sale y entiendes dónde va cada pieza: cookies, cabeceras, cuerpo, autenticación.', 'You read, type, see the request that goes out and understand where each piece goes: cookies, headers, body, authentication.') + '</p>';
   if (nx) h += '<section class="next card"><div><p class="faint">' + (d ? tx('Siguiente paso', 'Next step') : tx('Empieza por aquí', 'Start here')) + ' · ' + esc(tx(m.es, m.en)) + '</p><h2>' + esc(tx(nx.es, nx.en)) + '</h2><p class="muted">' + md(tx(nx.goal.es, nx.goal.en)) + '</p></div><button class="btn pri" data-go="px:' + nx.id + '">' + (d ? tx('Continuar', 'Continue') : tx('Empezar', 'Start')) + ' ' + ic('arrow') + '</button></section>';
-  if (today.length) h += '<p class="today">' + ic('flag') + ' ' + tx('Hoy tenías planificado: ', 'Planned for today: ') + today.map(function (i) { return '<button class="linkish" data-go="practice:' + i + '">' + tx('módulo ', 'module ') + i + '</button>'; }).join(', ') + '</p>';
+  if (today.length) h += '<p class="today-l">' + ic('flag') + ' ' + tx('Hoy tenías planificado: ', 'Planned for today: ') + today.map(function (i) { return '<button class="linkish" data-go="practice:' + i + '">' + tx('módulo ', 'module ') + i + '</button>'; }).join(', ') + '</p>';
   h += '<div class="mods">' + PX.MODULES.map(function (x) { var l = exOfMod(x.id), n = doneCount(l); return '<button class="modrow" data-go="practice:' + x.id + '"><span class="modrow-n">' + x.id + '</span><span class="modrow-t">' + esc(tx(x.es, x.en)) + '</span><span class="bar"><i style="width:' + (n / l.length * 100) + '%"></i></span><span class="faint">' + n + '/' + l.length + '</span></button>'; }).join('') + '</div>';
   h += '<div class="grid g2 home-t">' + [['dojo', 'flag', tx('Dojo', 'Dojo'), tx('16 retos con flag, aquí o con tu curl real.', '16 flag challenges, here or with your real curl.')], ['analyze', 'zap', tx('Analizar comandos', 'Analyse commands'), tx('Suelta tus notas de un CTF y te digo qué falló.', 'Drop your CTF notes and see what went wrong.')], ['audits', 'target', L('auditTitle'), tx('Lectura: 10 auditorías WSTG con comandos y salidas.', 'Reading: 10 WSTG audits with commands and outputs.')], ['cheat', 'list', L('cheat'), tx('Las opciones de curl en una página.', 'curl options on one page.')]].map(function (t) { return '<button class="tile" data-go="' + t[0] + '"><h3>' + ic(t[1]) + ' ' + t[2] + '</h3><p class="muted">' + t[3] + '</p></button>'; }).join('') + '</div></div>';
   el('main').innerHTML = h; wireGo(el('main'));

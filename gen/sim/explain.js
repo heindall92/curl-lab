@@ -32,7 +32,7 @@
     'form-string': ['form', 'Un campo multipart con el valor literal (sin @, <, ni ;).', 'A multipart field with a literal value (no @, <, or ;).'],
     user: ['auth', 'Cabecera Authorization: Basic base64(usuario:clave).', 'Header Authorization: Basic base64(user:password).'],
     'oauth2-bearer': ['auth', 'Cabecera Authorization: Bearer <token>.', 'Header Authorization: Bearer <token>.'],
-    cookie: ['cookie', 'Cabecera Cookie:. Si el valor no tiene =, es un FICHERO del que leer cookies.', 'Cookie: header. If the value has no =, it is a FILE to read cookies from.'],
+    cookie: ['cookie', 'La cabecera `Cookie`. Si el valor no tiene =, es un FICHERO del que leer cookies.', 'The `Cookie` header. If the value has no =, it is a FILE to read cookies from.'],
     'cookie-jar': ['jar', 'No va en la petición: al terminar, curl GUARDA aquí las Set-Cookie recibidas.', 'Not in the request: when done, curl SAVES received Set-Cookie headers here.'],
     'user-agent': ['header', 'Cabecera User-Agent.', 'User-Agent header.'],
     referer: ['header', 'Cabecera Referer.', 'Referer header.'],
