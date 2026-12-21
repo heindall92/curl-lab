@@ -153,3 +153,4 @@ button{-webkit-tap-highlight-color:transparent;font-family:inherit}
 .hero-n{color:var(--muted);font-size:14px;margin:18px 0 16px}.hero-n b{display:block;color:var(--text);font-size:18px;letter-spacing:-.01em;line-height:1.3;margin-top:3px;text-wrap:balance}
 .brand .logo{background:none;width:34px;height:34px}.brand .logo img{width:34px;height:34px;display:block}
 @media(max-width:760px){.hero{display:block;min-height:0}.hero-img{position:relative;aspect-ratio:16/11;background-size:auto 112%;background-position:88% 40%}.hero-img::after{background:linear-gradient(0deg,var(--hb),transparent 34%)}.hero-t{width:auto;padding:2px 20px 22px}.hero-t .btn{width:100%}}
+:root[data-theme=light] .logo-oscuro,:root[data-theme=dark] .logo-claro{display:none!important}
