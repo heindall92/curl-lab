@@ -8,3 +8,4 @@ gen/data.json
 .DS_Store
 Thumbs.db
 *.log
+gen/__pycache__/
