@@ -19,6 +19,12 @@ const VIEWS = ['home', 'practice', 'px/m4-05', 'sandbox', 'dojo', 'analyze', 'pl
   const to = (p, h) => p.evaluate(x => { location.hash = '#/' + x; }, h).then(() => p.waitForTimeout(60));
   const type = async (p, l) => { await p.fill('.tx textarea', l); await p.press('.tx textarea', 'Enter'); };
 
+  // 0 · navegar con la bienvenida abierta no la da por hecha; el enlace de salto no cambia de vista
+  let w = await open({ viewport: { width: 1360, height: 860 } });
+  await to(w, 'dojo'); assert(!await w.evaluate(k => (JSON.parse(localStorage.getItem(k)) || {}).welcomed, KEY));
+  await w.evaluate(() => document.querySelector('.skip').click()); await w.waitForTimeout(60);
+  assert.match(await w.textContent('h1'), /Dojo/); assert.equal(await w.evaluate(() => document.activeElement.id), 'main'); await w.close();
+
   // 1 · bienvenida, resolver todo, persistencia
   let p = await open({ viewport: { width: 1360, height: 860 } });
   await p.fill('#wf-n', 'Ana'); await p.click('#wf .btn');

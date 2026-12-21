@@ -274,10 +274,10 @@
     var q = req.path.indexOf('?'), route = q < 0 ? req.path : req.path.slice(0, q), rawQuery = q < 0 ? '' : req.path.slice(q + 1);
     var query = parseQs(rawQuery), method = req.method, body = req.body || '';
     var host = hdr('Host') || '127.0.0.1:8080';
-    function send(code, text, headers, ctype) {
+    function send(code, text, headers, ctype, raw) {      // raw: contenido de un fichero, sin añadirle \n
       ctype = ctype || 'text/plain; charset=utf-8';
       text = text || '';
-      if (text && text[text.length - 1] !== '\n' && ctype.indexOf('text/plain') === 0) text += '\n';
+      if (text && !raw && text[text.length - 1] !== '\n' && ctype.indexOf('text/plain') === 0) text += '\n';
       R.status = code;
       (headers || []).forEach(function (h) { R.headers.push(h); });
       if (code !== 204) { R.headers.push(['Content-Type', ctype]); R.headers.push(['Content-Length', String(unescape(encodeURIComponent(text)).length)]); }
@@ -487,7 +487,7 @@
           var cmd = query[php[1]] ? query[php[1]][0] : '';
           return send(200, data.split('<?php')[0] + (cmd ? this.fakeSh(cmd) : ''));
         }
-        return send(200, data);
+        return send(200, data, null, null, true);
       }
       return send(404, '404: ' + route + ' no existe');
     }
@@ -497,7 +497,7 @@
       var existed = pp in store; store[pp] = body;
       if (!body) return send(201, 'Creado ' + pp + ' pero VACÍO. ¿Olvidaste -T fichero (o --data-binary)?\n-X PUT solo cambia el verbo; no envía contenido.');
       if (pp === '/dav/prueba.txt' && body.trim() === 'hola') return send(201, 'Resource /dav/prueba.txt has been created.\n' + flag(8));
-      return send(201, 'Resource ' + pp + ' has been created.');
+      return existed ? send(204) : send(201, 'Resource ' + pp + ' has been created.');
     }
     if (method === 'PROPFIND') {
       var depth = hdr('Depth');
@@ -708,7 +708,7 @@
       if (route === '/leer2') { base = '/var/www/html/v2/'; fv = fv.split('../').join(''); }
       var resolved = normpath(base + fv);
       if (st.vfs[resolved] == null) return send(404, '404: no existe ' + resolved);
-      return send(200, st.vfs[resolved]);
+      return send(200, st.vfs[resolved], null, null, true);
     }
     if (route === '/vuln/mensaje') {
       if (!query.message) return send(400, "Uso: /vuln/mensaje?message=hola   (el servidor hace eval('echo \"' . $message . '\";'))");
@@ -730,7 +730,7 @@
     }
     if (route.indexOf('/uploads/') === 0) {
       var up = '/var/www/html' + normpath(unquote(route));
-      return st.vfs[up] != null ? send(200, st.vfs[up]) : send(404, '404: ' + route + ' no existe');
+      return st.vfs[up] != null ? send(200, st.vfs[up], null, null, true) : send(404, '404: ' + route + ' no existe');
     }
     return notFound();
   };

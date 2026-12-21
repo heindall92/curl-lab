@@ -279,6 +279,7 @@ cd .. && node gen/docs.cjs   # enunciados y soluciones en docs/
 ```bash
 node tests/exercises.test.cjs    # cada solución resuelve su ejercicio y cada error típico no
 node tests/explain.test.cjs      # la heurística
+python3 tests/dojo_test.py       # el servidor del Dojo por una conexión reutilizada
 node tests/diff_real_curl.cjs    # la simulación frente a bash y curl 8.5 reales
 npm i --no-save playwright axe-core && npx playwright install chromium
 node tests/ui.test.cjs           # resuelve los ejercicios tecleando y recorre todas las vistas

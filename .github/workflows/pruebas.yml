@@ -22,6 +22,7 @@ jobs:
           node gen/docs.cjs --check
       - run: node tests/exercises.test.cjs
       - run: node tests/explain.test.cjs
+      - run: python3 tests/dojo_test.py
       - run: node tests/diff_real_curl.cjs
   navegador:
     runs-on: ubuntu-24.04
