@@ -121,6 +121,7 @@
     var res = { words: [], issues: [], cmds: [] };
     function issue(sev, id, es, en, fix) { if (!res.issues.some(function (x) { return x.id === id; })) res.issues.push({ sev: sev, id: id, es: es, en: en, fix: fix || null }); }
     if (!line || !line.trim()) return res;
+    if (/[\u2018\u2019\u201c\u201d]/.test(line)) issue('error', 'smart-quotes', 'Hay comillas tipográficas (‘ ’ “ ”): bash no las entiende como comillas y las manda tal cual. Pasa al copiar de un PDF o por el teclado del móvil. Usa las rectas: \' y ".', 'There are curly quotes (‘ ’ “ ”): bash does not treat them as quotes. Use straight ones: \' and ".', line.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"'));
     var sp = splitCommands(line);
     if (sp.error) {
       var msg = String(sp.error.message || sp.error);

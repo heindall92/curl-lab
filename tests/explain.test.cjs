@@ -72,6 +72,7 @@ const CASES = [
   ['curl -s -d "precio=$5" $U/eco', ['dollar-dq'], []],
   ["curl -s -d 'a=1' $U/eco", [], ['d-encode', 'dollar-dq', 'redundant-post']],
   ['curl "$U/eco', ['unclosed'], []],
+  ['curl -s -d ‘a=1’ $U/eco', ['smart-quotes'], []],
 ];
 let ok = 0, bad = 0;
 for (const [line, want, not] of CASES) {
@@ -90,6 +91,16 @@ for (const ex of EX) {
     if (!X.explain(o, env).issues.length) console.log('  (sin aviso heurístico)', ex.id, o);
   }
 }
+// los comandos de lectura (casos guiados y auditorías) no pueden enseñar un curl que curl rechaza ni un -X POST que sobra
+const dj = require('path').join(__dirname, '../gen/data.json');
+if (require('fs').existsSync(dj)) {
+  const D = JSON.parse(require('fs').readFileSync(dj, 'utf8'));
+  const cmds = [D.fundamentos, ...D.guided].flatMap(e => e.steps.map(x => [e.id, x.cmd])).concat(D.audits.flatMap(a => a.tasks.flatMap(t => t.cmd.split('\n').map(c => [t.id, c]))));
+  for (const [id, c] of cmds) {
+    const b = X.analyzeText(c, Object.assign({ T: 'x', PT: 'x', i: '1' }, env)).commands.flatMap(o => o.issues).filter(i => i.sev === 'error' || i.id === 'redundant-post');
+    if (b.length) { bad++; console.log('✗ lectura', id, c, b.map(x => x.id)); } else ok++;
+  }
+} else console.log('  (sin gen/data.json: ejecuta gen/build.py para revisar también los comandos de lectura)');
 const r = X.analyzeText('#!/bin/bash\nU=http://127.0.0.1:8080\n  1  curl -X POST -d a=1 $U/eco\n  2  curl -s \\\n  -b c.txt $U/r12/panel\necho fin\n', env);
 if (r.total !== 2 || !r.commands[0].issues.some(i => i.id === 'redundant-post') || !r.commands[1].issues.some(i => i.id === 'b-no-c') || r.commands[1].line !== 4) { bad++; console.log('✗ analyzeText', JSON.stringify(r, null, 1)); } else ok++;
 console.log(`\n${ok} correctas, ${bad} fallos`);

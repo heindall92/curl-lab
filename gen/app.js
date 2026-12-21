@@ -1,5 +1,4 @@
-(function(){
-"use strict";
+/* Núcleo: estado, i18n, navegación y vistas de lectura. assemble.py lo une con pin.js y practice.js en una sola función. */
 var D = window.DATA;
 var ICONS = {
  terminal:'<path d="M4 17l6-6-6-6"/><path d="M12 19h8"/>',
@@ -17,6 +16,9 @@ var ICONS = {
  checkcircle:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
  copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
  chevron:'<path d="M9 6l6 6-6 6"/>',
+ chevronl:'<path d="M15 6l-6 6 6 6"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ calendar:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
@@ -36,13 +38,14 @@ function el(id){return document.getElementById(id);}
 
 // ---------- state ----------
 var KEY='curl-lab-ewpt-v1';
-var state={solved:{},xp:0,lang:'es',theme:'dark',accent:'blue'};
+var state={solved:{},xp:0,lang:'es',theme:'dark',accent:'crimson'};
+var ACCENTS=[['crimson','#d90c20','Carmesí','Crimson'],['cyan','#53bbdd','Cian','Cyan'],['blue','#4c8dff','Azul','Blue'],['violet','#9b7bff','Violeta','Violet'],['teal','#2dd4bf','Turquesa','Teal'],['emerald','#34c759','Esmeralda','Emerald'],['amber','#f0a93b','Ámbar','Amber'],['rose','#ff6f91','Rosa','Rose']];
 try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(state,s);}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
-function applyPrefs(){document.documentElement.setAttribute('data-theme',state.theme);document.documentElement.setAttribute('data-accent',state.accent);document.documentElement.lang=state.lang;}
+function applyPrefs(){document.documentElement.setAttribute('data-theme',state.theme);document.documentElement.setAttribute('data-accent',state.accent);document.documentElement.lang=state.lang;var tb=el('btn-theme');if(tb){tb.innerHTML=ic(state.theme==='dark'?'sun':'moon');tb.setAttribute('aria-label',state.theme==='dark'?(lang()==='es'?'Cambiar a tema claro':'Switch to light theme'):(lang()==='es'?'Cambiar a tema oscuro':'Switch to dark theme'));tb.title=tb.getAttribute('aria-label');}}
+function lang(){return state.lang;}
 applyPrefs();
 
-var lang=function(){return state.lang;};
 function tt(o,f){return o[f+(lang()==='es'?'Es':'En')];}
 var T={
  es:{search:'Buscar…',offline:'Offline',home:'Inicio',fund:'Fundamentos',audit:'Auditoría',glossary:'Glosario',cheat:'Chuleta curl',wstg:'Metodología WSTG',content:'Contenido',reference:'Referencia',reset:'Reiniciar progreso',settings:'Ajustes',theme:'Tema',accent:'Color de acento',language:'Idioma',light:'Claro',dark:'Oscuro',help:'Ayuda',shortcuts:'Atajos',scenario:'Escenario',objective:'Objetivo',steps:'Cadena de comandos',terminal:'Salida simulada',flagsT:'Entrega de flags',userFlag:'flag de usuario',rootFlag:'flag de root',submit:'Comprobar',solvedTxt:'Resuelto',remediation:'Cómo se arregla',copy:'Copiar',copied:'Copiado',brief:'Alcance',tasks:'ejercicios',task:'Ejercicio',hint:'Pista',solution:'Mostrar solución',close:'Cerrar',correct:'¡Correcto! +',wrong:'Esa flag no es. Revisa la salida.',resetAsk:'¿Seguro que quieres borrar todo el progreso, flags y XP?',yes:'Sí, borrar',no:'Cancelar',level:'Nivel',overview:'Material de estudio para el eWPT: aprende a lanzar curl paso a paso contra vulnerabilidades web (OWASP Top 10) y practica la metodología WSTG en modo Auditoría. Todo es una simulación local; no se ataca ningún sistema real.',guidedTitle:'Ejercicios guiados',guidedSub:'16 vulnerabilidades, cadena de curl explicada paso a paso y dos flags por ejercicio.',auditTitle:'Modo Auditoría',auditSub:'10 auditorías independientes de 10 ejercicios cada una, sin pistas paso a paso. Aplica la metodología WSTG tú solo.',progress:'Progreso',disc:'Material de estudio / simulación. Todo ocurre dentro de tu navegador: ningún comando sale a Internet ni ataca ningún sistema real.',start:'Empezar',noflags:'Módulo teórico: no hay flags que entregar.',category:'Categoría',all:'Completado',keyshort:'Atajos de teclado',ksSearch:'Abrir búsqueda',ksEsc:'Cerrar diálogos',helpBody:'Este lab funciona sin conexión. Cada ejercicio guiado te enseña la cadena de curl y te muestra una salida simulada con la flag; cópiala en el recuadro. En Auditoría practicas sin pistas: piensa la cadena, y si te atascas abre «Mostrar solución». Tu progreso se guarda en este navegador.'},
@@ -63,7 +66,8 @@ function totalAuditSolved(){var n=0;D.audits.forEach(function(a){n+=auditTaskSol
 
 // ---------- routing ----------
 var view={name:'home',arg:null};
-function go(name,arg){view={name:name,arg:arg};closeSide();renderMain();renderSide();window.scrollTo(0,0);}
+function go(name,arg){var h='#/'+name+(arg!=null?'/'+encodeURIComponent(arg):'');if(location.hash===h)route();else location.hash=h;}
+function route(){var p=location.hash.replace(/^#\/?/,'').split('/');view={name:p[0]||'home',arg:p[1]?decodeURIComponent(p[1]):null};closeSide();closeModal();window.scrollTo(0,0);renderMain();renderSide();}
 
 // ---------- rendering: sidebar ----------
 function navItem(icon,label,active,badge){return '<button class="nav'+(active?' active':'')+'" data-nav="1">'+ic(icon)+'<span>'+label+'</span>'+(badge||'')+'</button>';}
@@ -74,28 +78,28 @@ function renderSide(){
  h+='<div class="bar"><i style="width:'+li.pct+'%"></i></div>';
  h+='<div class="xprow" style="margin-top:7px;margin-bottom:0"><span class="lv" style="font-size:11px;color:var(--faint)">'+L('level')+' '+(li.idx+1)+'</span>'+(li.next?'<span class="lv" style="font-size:11px;color:var(--faint)">'+(li.next.xp-state.xp)+' → '+li.next[lang()]+'</span>':'')+'</div></div>';
 
- h+='<div class="navsec">'+L('content')+'</div>';
- h+='<div data-go="home">'+navItem('home',L('home'),view.name==='home')+'</div>';
- h+='<div data-go="ex:'+D.fundamentos.id+'">'+navItem('book',L('fund'),view.name==='ex'&&view.arg===D.fundamentos.id)+'</div>';
 
- D.owaspGroups.forEach(function(g){
-  var exs=D.guided.filter(function(e){return e.owasp.indexOf(g[0])===0;});
-  if(!exs.length)return;
-  h+='<div class="navsec">'+g[0]+' · '+(lang()==='es'?g[1]:g[2])+'</div>';
-  exs.forEach(function(e){
-   var badge=isSolved(e.id)?('<span class="dot">'+ic('checkcircle')+'</span>'):('<span class="num">'+(Object.keys(flagState(e.id)).length)+'/2</span>');
-   h+='<div data-go="ex:'+e.id+'">'+navItem('zap','VULN-'+String(e.num).padStart(2,'0'),view.name==='ex'&&view.arg===e.id,badge)+'</div>';
-  });
- });
-
- h+='<div class="navsec">&nbsp;</div>';
- h+='<div data-go="audits"><button class="nav audit-btn'+((view.name==='audits'||view.name==='audit')?' active':'')+'" data-nav="1">'+ic('target')+'<span>'+L('audit')+'</span><span class="num" style="color:rgba(255,255,255,.8)">'+totalAuditSolved()+'/100</span></button></div>';
-
+ var nd=PX.EX.filter(function(e){return state.done[e.id];}).length;
+ function item(v,icon,label,badge,on){h+='<div data-go="'+v+'">'+navItem(icon,label,on===undefined?view.name===v:on,badge?'<span class="num">'+badge+'</span>':'')+'</div>';}
+ h+='<div class="navsec">'+tx('Aprender','Learn')+'</div>';
+ item('home','home',L('home'));
+ item('practice','terminal',tx('Práctica','Practice'),nd+'/'+PX.EX.length,view.name==='practice'||view.name==='px');
+ item('dojo','flag','Dojo',Object.keys(state.dojo).length+'/16');
+ item('sandbox','zap',tx('Terminal libre','Free terminal'));
+ item('analyze','target',tx('Analizar comandos','Analyse commands'));
+ item('plan','calendar',tx('Plan de estudio','Study plan'));
+ h+='<div class="navsec">'+tx('Lectura eWPT','eWPT reading')+'</div>';
+ item('ex:'+D.fundamentos.id,'book',L('fund'),'',view.name==='ex'&&view.arg===D.fundamentos.id);
+ item('cases','shield',tx('16 casos guiados','16 guided cases'),guidedSolvedCount()+'/16',view.name==='cases'||(view.name==='ex'&&view.arg!==D.fundamentos.id));
+ item('audits','target',L('audit'),totalAuditSolved()+'/100',view.name==='audits'||view.name==='audit');
  h+='<div class="navsec">'+L('reference')+'</div>';
  h+='<div data-go="glossary">'+navItem('book',L('glossary'),view.name==='glossary')+'</div>';
  h+='<div data-go="cheat">'+navItem('list',L('cheat'),view.name==='cheat')+'</div>';
- h+='<div data-go="wstg">'+navItem('shield',L('wstg'),view.name==='wstg')+'</div>';
- h+='<div style="margin-top:16px" data-reset="1">'+navItem('trash',L('reset'),false)+'</div>';
+ h+='<div data-go="wstg">'+navItem('list',L('wstg'),view.name==='wstg')+'</div>';
+ h+='<div class="navsec">'+tx('Tú','You')+'</div>';
+ item('profile','award',tx('Perfil e insignias','Profile and badges'));
+ item('about','info',tx('Acerca de','About'));
+ h+='<div data-reset="1">'+navItem('trash',L('reset'),false)+'</div>';
 
  el('side').innerHTML=h;
  el('side').querySelectorAll('[data-go]').forEach(function(n){n.onclick=function(){var v=n.getAttribute('data-go');if(v.indexOf('ex:')===0)go('ex',v.slice(3));else if(v==='audits')go('audits');else go(v);};});
@@ -119,21 +123,11 @@ function flagInputs(id,uf,rf){
 
 // ---------- main views ----------
 function pill(txt,cls){return '<span class="pill '+(cls||'')+'">'+txt+'</span>';}
-function renderHome(){
- var gs=guidedSolvedCount(),as=totalAuditSolved();
- var h='<div class="fade">';
- h+='<div class="crumb">eWPT · curl · OWASP Top 10 · WSTG</div>';
- h+='<h1 class="title">'+(lang()==='es'?'Laboratorio de curl para explotación web':'curl lab for web exploitation')+'</h1>';
- h+='<p class="lead">'+L('overview')+'</p>';
- h+='<div class="disclaimer" style="margin-top:16px">'+ic('shield')+'<span>'+L('disc')+'</span></div>';
- h+='<div class="grid g2" style="margin-top:20px">';
- h+='<button class="tile" data-t="ex:'+D.fundamentos.id+'"><h3>'+ic('book')+' '+L('fund')+'</h3><p class="muted">'+(lang()==='es'?'Los flags de curl y el flujo CSRF que usarás en todo el lab.':'The curl flags and CSRF flow you will use across the lab.')+'</p></button>';
- h+='<button class="tile" data-t="g0"><h3>'+ic('zap')+' '+L('guidedTitle')+'</h3><p class="muted">'+L('guidedSub')+'</p><div class="progwrap"><div class="bar"><i style="width:'+(gs/16*100)+'%"></i></div><span>'+gs+'/16</span></div></button>';
- h+='<button class="tile" data-t="audits"><h3>'+ic('target')+' '+L('auditTitle')+'</h3><p class="muted">'+L('auditSub')+'</p><div class="progwrap"><div class="bar"><i style="width:'+(as/100*100)+'%"></i></div><span>'+as+'/100</span></div></button>';
- h+='<button class="tile" data-t="wstg"><h3>'+ic('shield')+' '+L('wstg')+'</h3><p class="muted">'+(lang()==='es'?'Referencia rápida de las 10 categorías de la Web Security Testing Guide.':'Quick reference of the 10 Web Security Testing Guide categories.')+'</p></button>';
- h+='</div></div>';
- el('main').innerHTML=h;
- el('main').querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-t');if(v==='g0')go('ex',D.guided[0].id);else if(v.indexOf('ex:')===0)go('ex',v.slice(3));else go(v);};});
+function renderCases(){
+ var h='<div class="fade"><h1 class="title">'+L('guidedTitle')+'</h1><p class="lead">'+tx('Dieciséis vulnerabilidades con su cadena de curl comentada. Son para leer: las salidas están escritas de antemano. Para teclear, ve a Práctica.','Sixteen vulnerabilities with their curl chain explained. They are for reading: outputs are prewritten. To type, go to Practice.')+'</p>';
+ D.owaspGroups.forEach(function(g){var exs=D.guided.filter(function(e){return e.owasp.indexOf(g[0])===0;});if(!exs.length)return;
+  h+='<h2 class="sec">'+g[0]+' · '+(lang()==='es'?g[1]:g[2])+'</h2><div class="mods">'+exs.map(function(e){return '<button class="modrow" data-go="ex:'+e.id+'"><span class="modrow-n">'+String(e.num).padStart(2,'0')+'</span><span class="modrow-t">'+esc(tt(e,'title'))+'</span><span class="faint">'+(isSolved(e.id)?ic('checkcircle'):esc(e.cwe))+'</span></button>';}).join('')+'</div>';});
+ el('main').innerHTML=h+'</div>';wireGo(el('main'));
 }
 function renderExercise(id){
  var ex = id===D.fundamentos.id?D.fundamentos:D.guided.find(function(e){return e.id===id;});
@@ -215,15 +209,9 @@ function renderWstg(){
  h+='</table></div></div>';el('main').innerHTML=h;
 }
 function renderMain(){
- var n=view.name;
- if(n==='home')renderHome();
- else if(n==='ex')renderExercise(view.arg);
- else if(n==='audits')renderAudits();
- else if(n==='audit')renderAudit(view.arg);
- else if(n==='glossary')renderGlossary();
- else if(n==='cheat')renderCheat();
- else if(n==='wstg')renderWstg();
- else renderHome();
+ var n=view.name,R={home:renderHome,practice:function(){renderPractice(view.arg);},px:function(){renderPx(view.arg);},sandbox:renderSandbox,dojo:function(){renderDojo(view.arg);},analyze:renderAnalyze,plan:renderPlan,profile:renderProfile,about:renderAbout,cases:renderCases,ex:function(){renderExercise(view.arg);},audits:renderAudits,audit:function(){renderAudit(view.arg);},glossary:renderGlossary,cheat:renderCheat,wstg:renderWstg};
+ (Object.prototype.hasOwnProperty.call(R,n)?R[n]:renderHome)();
+ var h1=el('main').querySelector('h1');document.title=(h1?h1.textContent.trim()+' · ':'')+'Lab curl';
 }
 
 // ---------- wire main (copy + flags) ----------
@@ -261,62 +249,36 @@ function submitFlag(spec,btn){
 var toastT;
 function toast(msg,ok){var t=el('toast');t.className='toast'+(ok?' ok':'');t.innerHTML=(ok?ic('checkcircle'):ic('info'))+'<span>'+esc(msg)+'</span>';requestAnimationFrame(function(){t.classList.add('show');});clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show');t.classList.add('hide0');setTimeout(function(){t.classList.remove('hide0');},300);},2000);}
 
-// ---------- search palette ----------
-function buildIndex(){
- var idx=[];
- idx.push({t:L('fund'),s:'curl',go:['ex',D.fundamentos.id],k:L('fund')});
- D.guided.forEach(function(e){idx.push({t:'VULN-'+String(e.num).padStart(2,'0')+' · '+tt(e,'title'),s:e.owasp+' '+e.cwe,go:['ex',e.id],k:'VULN'});});
- D.audits.forEach(function(a){idx.push({t:a.app,s:tt(a,'sector')+' '+a.dom,go:['audit',a.id],k:L('audit')});
-  a.tasks.forEach(function(tk){idx.push({t:a.app+' · '+(lang()==='es'?tk.titleEs:tk.titleEn),s:tk.code,go:['audit',a.id],k:tk.code});});});
- idx.push({t:L('glossary'),s:'',go:['glossary'],k:L('reference')});
- idx.push({t:L('cheat'),s:'curl',go:['cheat'],k:L('reference')});
- idx.push({t:L('wstg'),s:'owasp',go:['wstg'],k:L('reference')});
- return idx;
-}
-var palSel=0,palItems=[];
-function openPal(){el('ov').classList.add('show');var i=el('pin');i.value='';renderPal('');setTimeout(function(){i.focus();},30);}
-function closePal(){el('ov').classList.remove('show');}
-function renderPal(q){
- var idx=buildIndex();q=q.toLowerCase();
- palItems=q?idx.filter(function(x){return (x.t+' '+x.s+' '+x.k).toLowerCase().indexOf(q)>=0;}):idx;
- palItems=palItems.slice(0,40);palSel=0;
- el('pres').innerHTML=palItems.map(function(x,i){return '<div class="pr'+(i===0?' sel':'')+'" data-i="'+i+'">'+ic('arrow')+'<span>'+esc(x.t)+'</span><span class="k">'+esc(x.k)+'</span></div>';}).join('')||'<div class="pr" style="color:var(--faint)">—</div>';
- el('pres').querySelectorAll('[data-i]').forEach(function(d){d.onclick=function(){palGo(+d.getAttribute('data-i'));};});
-}
-function palGo(i){var x=palItems[i];if(!x)return;closePal();go(x.go[0],x.go[1]);}
-function palMove(dir){if(!palItems.length)return;palSel=(palSel+dir+palItems.length)%palItems.length;el('pres').querySelectorAll('.pr').forEach(function(d,i){d.classList.toggle('sel',i===palSel);});var sel=el('pres').querySelector('.pr.sel');if(sel)sel.scrollIntoView({block:'nearest'});}
-
 // ---------- settings modal ----------
 function openSettings(){
- var accents=['blue','violet','teal','emerald','amber','rose','cyan'];
  var h='<div class="modal"><h3>'+ic('settings')+' '+L('settings')+'</h3>';
  h+='<div class="row"><span>'+L('theme')+'</span><div class="seg"><button data-th="light" class="'+(state.theme==='light'?'on':'')+'">'+ic('sun')+' '+L('light')+'</button><button data-th="dark" class="'+(state.theme==='dark'?'on':'')+'">'+ic('moon')+' '+L('dark')+'</button></div></div>';
  h+='<div class="row"><span>'+L('language')+'</span><div class="seg"><button data-lg="es" class="'+(lang()==='es'?'on':'')+'">ES</button><button data-lg="en" class="'+(lang()==='en'?'on':'')+'">EN</button></div></div>';
- h+='<div class="row"><span>'+L('accent')+'</span><div class="swatches">'+accents.map(function(a){return '<button class="sw'+(state.accent===a?' on':'')+'" data-ac="'+a+'" style="background:var(--accent);color:var(--accent)" data-color="'+a+'"></button>';}).join('')+'</div></div>';
- h+='<div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn sec" data-close="1">'+L('close')+'</button></div></div>';
+ h+='<div class="row"><span>'+L('accent')+'</span>'+accentsHTML()+'</div>';
+ h+='<div class="row"><button class="btn ter" data-about>'+tx('Acerca de','About')+'</button><button class="btn sec" data-close="1">'+L('close')+'</button></div></div>';
  openModal(h);
- // color each swatch
- var map={blue:'#4c8dff',violet:'#9b7bff',teal:'#2dd4bf',emerald:'#34c759',amber:'#f0a93b',rose:'#ff6f91',cyan:'#38bdf8'};
- el('modal').querySelectorAll('[data-ac]').forEach(function(b){b.style.background=map[b.getAttribute('data-ac')];b.style.color=map[b.getAttribute('data-ac')];b.onclick=function(){state.accent=b.getAttribute('data-ac');save();applyPrefs();openSettings();renderSide();};});
+ wireAccents(el('modal'),openSettings);
  el('modal').querySelectorAll('[data-th]').forEach(function(b){b.onclick=function(){state.theme=b.getAttribute('data-th');save();applyPrefs();openSettings();};});
- el('modal').querySelectorAll('[data-lg]').forEach(function(b){b.onclick=function(){state.lang=b.getAttribute('data-lg');save();applyPrefs();closeModal();renderAll();};});
+ el('modal').querySelectorAll('[data-lg]').forEach(function(b){b.onclick=function(){setLang(b.getAttribute('data-lg'));openSettings();};});
  el('modal').querySelector('[data-close]').onclick=closeModal;
+ el('modal').querySelector('[data-about]').onclick=function(){closeModal();go('about');};
 }
+function setLang(l){state.lang=l;save();applyPrefs();paintTop();renderAll();}
 function openHelp(){
- openModal('<div class="modal"><h3>'+ic('help')+' '+L('help')+'</h3><p class="muted">'+L('helpBody')+'</p><div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn sec" data-close="1">'+L('close')+'</button></div></div>');
- el('modal').querySelector('[data-close]').onclick=closeModal;
-}
-function openShortcuts(){
- openModal('<div class="modal"><h3>'+ic('keyboard')+' '+L('keyshort')+'</h3><div class="row"><span>'+L('ksSearch')+'</span><span class="pill mono">Ctrl / ⌘ + K</span></div><div class="row"><span>'+L('ksEsc')+'</span><span class="pill mono">Esc</span></div><div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn sec" data-close="1">'+L('close')+'</button></div></div>');
+ var k=[['Enter',tx('Ejecutar el comando','Run the command')],['Shift + Enter',tx('Otra línea','New line')],['↑ ↓',tx('Comandos anteriores','Previous commands')],['Tab',tx('Completar una --opción','Complete an --option')],['Ctrl + C',tx('Cancelar la línea','Cancel the line')],['Ctrl + L',tx('Limpiar la pantalla','Clear the screen')],['Ctrl / ⌘ + K',L('ksSearch')],['Esc',L('ksEsc')]];
+ openModal('<div class="modal"><h3>'+ic('help')+' '+L('help')+'</h3><p class="muted">'+tx('Teclea el comando en la terminal. Debajo, cada pieza se explica mientras escribes. Si fallas, te digo qué falta o qué sobra; a la segunda se abre una pista.','Type the command in the terminal. Below it, each piece is explained as you type. If you miss, you are told what is missing or extra; on the second miss a hint opens.')+'</p>'+k.map(function(x){return '<div class="row tight"><span>'+x[1]+'</span><kbd>'+x[0]+'</kbd></div>';}).join('')+'<div class="row"><span></span><button class="btn sec" data-close="1">'+L('close')+'</button></div></div>');
  el('modal').querySelector('[data-close]').onclick=closeModal;
 }
 function openReset(){
  openModal('<div class="modal"><h3>'+ic('trash')+' '+L('reset')+'</h3><p class="muted">'+L('resetAsk')+'</p><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px"><button class="btn ter" data-close="1">'+L('no')+'</button><button class="btn pri" data-doreset="1" style="background:#d9534f">'+L('yes')+'</button></div></div>');
  el('modal').querySelector('[data-close]').onclick=closeModal;
- el('modal').querySelector('[data-doreset]').onclick=function(){state.solved={};state.xp=0;save();closeModal();renderAll();toast(lang()==='es'?'Progreso reiniciado':'Progress reset',true);};
+ el('modal').querySelector('[data-doreset]').onclick=function(){state.solved={};state.xp=0;['done','tries','hints','activity','dojo','plan','seenSol'].forEach(function(k){state[k]={};});save();closeModal();renderAll();toast(lang()==='es'?'Progreso reiniciado':'Progress reset',true);};
 }
-function openModal(html){var m=el('modalbg');m.innerHTML=html;m.classList.add('show');m.firstChild.id='modal';}
-function closeModal(){el('modalbg').classList.remove('show');}
+var modalBack=null;
+function openModal(html){var m=el('modalbg');if(!m.classList.contains('show'))modalBack=document.activeElement;m.innerHTML=html;m.classList.add('show');var d=m.firstChild;d.id='modal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');var t=d.querySelector('h3');if(t){t.id='modal-t';d.setAttribute('aria-labelledby','modal-t');}
+ var f=d.querySelectorAll('button,input,a[href]');if(f.length)f[f.length-1].focus();
+ d.onkeydown=function(e){if(e.key!=='Tab')return;var f=d.querySelectorAll('button,input,a[href]'),a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}};}
+function closeModal(){var m=el('modalbg');if(!m.classList.contains('show'))return;m.classList.remove('show');if(!state.welcomed){state.welcomed=1;save();}if(modalBack&&modalBack.focus)modalBack.focus();}
 
 function renderAll(){renderSide();renderMain();}
 
@@ -325,24 +287,26 @@ function openSide(){el('side').classList.add('open');el('scrim').classList.add('
 function closeSide(){el('side').classList.remove('open');el('scrim').classList.remove('show');}
 
 // ---------- init ----------
+function paintTop(){
+ el('sbtn-lbl').textContent=L('search');el('btn-lang').textContent=lang()==='es'?'EN':'ES';
+ var t={'btn-lang':tx('Switch to English','Cambiar a español'),'btn-help':L('help'),'btn-set':L('settings'),'btn-menu':tx('Menú','Menu'),'sbtn':L('search')};
+ Object.keys(t).forEach(function(k){el(k).setAttribute('aria-label',t[k]);el(k).title=t[k];});paintProfile();
+}
 function init(){
- // topbar labels
- el('sbtn-lbl').textContent=L('search');
- renderAll();
- el('sbtn').onclick=openPal;
+ applyPrefs();paintTop();route();
+ window.addEventListener('hashchange',route);
+ el('sbtn').onclick=openSearch;
  el('btn-help').onclick=openHelp;
- el('btn-keys').onclick=openShortcuts;
  el('btn-set').onclick=openSettings;
+ el('btn-lang').onclick=function(){setLang(lang()==='es'?'en':'es');};
+ el('btn-theme').onclick=function(){switchTheme(state.theme==='dark'?'light':'dark',el('btn-theme'));};
+ el('btn-prof').onclick=function(){go('profile');};
  el('btn-menu').onclick=function(){if(el('side').classList.contains('open'))closeSide();else openSide();};
  el('scrim').onclick=closeSide;
- el('ov').onclick=function(e){if(e.target===el('ov'))closePal();};
  el('modalbg').onclick=function(e){if(e.target===el('modalbg'))closeModal();};
- el('pin').addEventListener('input',function(){renderPal(this.value);});
- el('pin').addEventListener('keydown',function(e){if(e.key==='ArrowDown'){e.preventDefault();palMove(1);}else if(e.key==='ArrowUp'){e.preventDefault();palMove(-1);}else if(e.key==='Enter'){e.preventDefault();palGo(palSel);}});
  document.addEventListener('keydown',function(e){
-  if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){e.preventDefault();if(el('ov').classList.contains('show'))closePal();else openPal();}
-  else if(e.key==='Escape'){closePal();closeModal();closeSide();}
+  if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){e.preventDefault();openSearch();}
+  else if(e.key==='Escape'){closeModal();closeSide();}
  });
+ if(!state.welcomed)welcome();
 }
-init();
-})();
