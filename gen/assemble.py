@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-import io
+import base64
 css=open('styles.css',encoding='utf-8').read()
 css+=open('practice.css',encoding='utf-8').read()
 def src(*names): return '\n'.join(open(n,encoding='utf-8').read() for n in names)
@@ -7,10 +7,13 @@ sim=src('sim/engine.js','sim/server.js','sim/exercises.js','sim/explain.js')
 appjs='(function(){\n"use strict";\n'+src('app.js','pin.js','practice.js')+'\ninit();\n})();'
 data=open('data.json',encoding='utf-8').read()
 
-ICON = '<svg class="ic" viewBox="0 0 24 24"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>'
+# las imágenes van dentro del HTML: el lab es un solo fichero y funciona sin conexión
+def b64(p): return base64.b64encode(open(p,'rb').read()).decode()
+for n in ('oscuro','claro'): css=css.replace('__HEROE_'+n.upper()+'__','data:image/webp;base64,'+b64('img/heroe-'+n+'.webp'))
+LOGO=open('img/logo.svg',encoding='utf-8').read()
 
 shell = '''<!doctype html>
-<html lang="es" data-theme="dark" data-accent="crimson">
+<html lang="es" data-theme="dark" data-accent="cyan">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -18,6 +21,11 @@ shell = '''<!doctype html>
 <title>Lab curl · aprende curl tecleándolo</title>
 <meta name="description" content="Laboratorio sin conexión para aprender curl: terminal simulada, ejercicios corregidos y un Dojo con flags.">
 <script>/* tema, idioma y acento antes de pintar */try{var s=JSON.parse(localStorage.getItem('curl-lab-ewpt-v1')||'{}'),r=document.documentElement;if(s.theme)r.setAttribute('data-theme',s.theme);if(s.accent)r.setAttribute('data-accent',s.accent);if(s.lang)r.lang=s.lang}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,__FAVICON__">
+<meta property="og:title" content="Lab curl · aprende curl tecleándolo">
+<meta property="og:description" content="98 ejercicios en una terminal simulada, 16 retos para tu curl real y una guía. Sin instalar nada.">
+<meta property="og:image" content="https://curl-lab-heindall92.vercel.app/docs/assets/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <style>__CSS__</style>
 </head>
 <body>
@@ -49,7 +57,6 @@ shell = '''<!doctype html>
 def svg(paths): return '<svg class="ic" viewBox="0 0 24 24">'+paths+'</svg>'
 icons={
  'MENU':'<path d="M3 6h18M3 12h18M3 18h18"/>',
- 'LOGO':'<path d="M4 17l6-6-6-6"/><path d="M12 19h8"/>',
  'SEARCH':'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/>',
  'SEARCH2':'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/>',
  'WIFI':'<path d="M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01"/>',
@@ -61,6 +68,7 @@ data_safe=data.replace('<','\\u003c').replace('>','\\u003e')
 html=shell
 for k,v in icons.items():
     html=html.replace('__'+k+'__', svg(v))
+html=html.replace('__LOGO__',LOGO.replace('<svg ','<svg aria-hidden="true" ',1)).replace('__FAVICON__',b64('img/logo.svg'))
 # un </script> dentro del código cerraría la etiqueta antes de tiempo
 js=lambda t: t.replace('</script','<\\/script')
 for k,v in (('CSS',css),('DATA',data_safe),('SIM',js(sim)),('APP',js(appjs))):

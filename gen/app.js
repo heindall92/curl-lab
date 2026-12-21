@@ -38,7 +38,7 @@ function el(id){return document.getElementById(id);}
 
 // ---------- state ----------
 var KEY='curl-lab-ewpt-v1';
-var state={solved:{},xp:0,lang:'es',theme:'dark',accent:'crimson'};
+var state={solved:{},xp:0,lang:'es',theme:'dark',accent:'cyan'};
 var ACCENTS=[['crimson','#d90c20','Carmesí','Crimson'],['cyan','#53bbdd','Cian','Cyan'],['blue','#4c8dff','Azul','Blue'],['violet','#9b7bff','Violeta','Violet'],['teal','#2dd4bf','Turquesa','Teal'],['emerald','#34c759','Esmeralda','Emerald'],['amber','#f0a93b','Ámbar','Amber'],['rose','#ff6f91','Rosa','Rose']];
 try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(state,s);}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
