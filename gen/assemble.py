@@ -10,7 +10,7 @@ data=open('data.json',encoding='utf-8').read()
 # las imágenes van dentro del HTML: el lab es un solo fichero y funciona sin conexión
 def b64(p): return base64.b64encode(open(p,'rb').read()).decode()
 for n in ('oscuro','claro'): css=css.replace('__HEROE_'+n.upper()+'__','data:image/webp;base64,'+b64('img/heroe-'+n+'.webp'))
-LOGO=open('img/logo.svg',encoding='utf-8').read()
+LOGO='<img src="data:image/svg+xml;base64,'+b64('img/logo.svg')+'" alt="" width="34" height="34">'
 
 shell = '''<!doctype html>
 <html lang="es" data-theme="dark" data-accent="cyan">
@@ -68,7 +68,7 @@ data_safe=data.replace('<','\\u003c').replace('>','\\u003e')
 html=shell
 for k,v in icons.items():
     html=html.replace('__'+k+'__', svg(v))
-html=html.replace('__LOGO__',LOGO.replace('<svg ','<svg aria-hidden="true" ',1)).replace('__FAVICON__',b64('img/logo.svg'))
+html=html.replace('__LOGO__',LOGO).replace('__FAVICON__',b64('img/favicon.svg'))
 # un </script> dentro del código cerraría la etiqueta antes de tiempo
 js=lambda t: t.replace('</script','<\\/script')
 for k,v in (('CSS',css),('DATA',data_safe),('SIM',js(sim)),('APP',js(appjs))):

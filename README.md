@@ -308,7 +308,7 @@ curl-lab/
 │  ├─ practice.js      · terminal, ejercicios, Dojo, analizador, plan y perfil
 │  ├─ pin.js           · componentes adaptados de Pin UI
 │  ├─ practice.css     · estilos de la práctica
-│  ├─ img/             · logo e imágenes de portada (van dentro del HTML)
+│  ├─ img/             · logo, icono e imágenes de portada (van dentro del HTML)
 │  ├─ sim/             · motor de curl, servidor simulado, ejercicios y heurística
 │  ├─ docs.cjs         · genera enunciados y soluciones
 │  └─ assemble.py      · ensambla todo en index.html
