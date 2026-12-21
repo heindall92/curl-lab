@@ -101,13 +101,13 @@ function renderSide(){
  item('about','info',tx('Acerca de','About'));
  h+='<div data-reset="1">'+navItem('trash',L('reset'),false)+'</div>';
 
- el('side').innerHTML=h;
+ el('side').setAttribute('aria-label',tx('Menú','Menu'));el('side').innerHTML=h;
  el('side').querySelectorAll('[data-go]').forEach(function(n){n.onclick=function(){var v=n.getAttribute('data-go');if(v.indexOf('ex:')===0)go('ex',v.slice(3));else if(v==='audits')go('audits');else go(v);};});
  var rb=el('side').querySelector('[data-reset]');if(rb)rb.onclick=openReset;
 }
 
 // ---------- code + terminal blocks ----------
-function codeBlock(cmd){return '<div class="code"><button class="copy" data-copy="'+encodeURIComponent(cmd)+'" title="'+L('copy')+'">'+ic('copy')+'</button><pre>'+esc(cmd)+'</pre></div>';}
+function codeBlock(cmd){return '<div class="code"><button class="copy" data-copy="'+encodeURIComponent(cmd)+'" title="'+L('copy')+'">'+ic('copy')+'</button><pre tabindex="0">'+esc(cmd)+'</pre></div>';}
 function termBlock(txt){
  var lines=esc(txt).split('\n').map(function(l){return l.replace(/(FLAG\{[^}]+\})/g,'<span class="fl">$1</span>');}).join('\n');
  return '<div class="term"><div class="tbar"><i></i><i></i><i></i><span>bash — curl</span></div><pre>'+lines+'</pre></div>';
@@ -140,8 +140,8 @@ function renderExercise(id){
   var sev=tt(ex,'sev');
   h+='<div class="metarow">'+pill(tt(ex,'sev'),'sev-'+sev.toLowerCase())+pill(ex.owasp)+pill(ex.cwe)+pill('CVSS '+ex.cvss)+pill('<span class="mono">'+esc(ex.endpoint)+'</span>')+'</div>';
  }
- h+='<div class="card soft"><h3>'+ic('info')+' '+L('scenario')+'</h3><p class="muted">'+esc(tt(ex,'escenario'))+'</p>';
- h+='<h3 style="margin-top:14px">'+ic('target')+' '+L('objective')+'</h3><p class="muted">'+esc(tt(ex,'objetivo'))+'</p></div>';
+ h+='<div class="card soft"><h3 aria-level="2">'+ic('info')+' '+L('scenario')+'</h3><p class="muted">'+esc(tt(ex,'escenario'))+'</p>';
+ h+='<h3 aria-level="2" style="margin-top:14px">'+ic('target')+' '+L('objective')+'</h3><p class="muted">'+esc(tt(ex,'objetivo'))+'</p></div>';
  h+='<h2 class="sec">'+ic('terminal')+' '+L('steps')+'</h2>';
  ex.steps.forEach(function(s,i){
   h+='<div class="step"><div><span class="n">'+(i+1)+'</span></div>'+codeBlock(s.cmd)+'<div class="ex">'+esc(lang()==='es'?s.exEs:s.exEn)+'</div></div>';
@@ -164,7 +164,7 @@ function renderAudits(){
  h+='<div class="grid g2" style="margin-top:18px">';
  D.audits.forEach(function(a,i){
   var n=auditTaskSolved(a.id);
-  h+='<button class="tile fade" style="animation-delay:'+(i*35)+'ms" data-aud="'+a.id+'"><h3>'+ic('target')+' '+esc(a.app)+'</h3><p class="muted">'+esc(tt(a,'sector'))+'</p><div class="meta">'+ic('wifi')+'<span class="mono">'+esc(a.dom)+'</span></div><div class="progwrap"><div class="bar"><i style="width:'+(n/10*100)+'%"></i></div><span>'+n+'/10</span></div></button>';
+  h+='<button class="tile fade" style="animation-delay:'+(i*35)+'ms" data-aud="'+a.id+'"><h3 aria-level="2">'+ic('target')+' '+esc(a.app)+'</h3><p class="muted">'+esc(tt(a,'sector'))+'</p><div class="meta">'+ic('wifi')+'<span class="mono">'+esc(a.dom)+'</span></div><div class="progwrap"><div class="bar"><i style="width:'+(n/10*100)+'%"></i></div><span>'+n+'/10</span></div></button>';
  });
  h+='</div></div>';
  el('main').innerHTML=h;
@@ -177,11 +177,11 @@ function renderAudit(id){
  var h='<div class="fade"><div class="crumb"><span data-back="1" style="cursor:pointer;color:var(--accent)">← '+L('audit')+'</span> · '+esc(a.dom)+'</div>';
  h+='<h1 class="title">'+ic('target')+' '+esc(a.app)+'</h1>';
  h+='<div class="metarow">'+pill('<span class="mono">'+esc(a.dom)+'</span>')+pill(esc(tt(a,'sector')))+pill(n+'/10 '+L('all').toLowerCase())+'</div>';
- h+='<div class="card soft"><h3>'+ic('info')+' '+L('brief')+'</h3><p class="muted">'+esc(tt(a,'brief'))+'</p></div>';
+ h+='<div class="card soft"><h3 aria-level="2">'+ic('info')+' '+L('brief')+'</h3><p class="muted">'+esc(tt(a,'brief'))+'</p></div>';
  a.tasks.forEach(function(tk,i){
   var done=isSolved(tk.id);
   h+='<div class="card'+(done?'':' ')+'"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+pill(L('task')+' '+(i+1))+pill(tk.code)+pill(lang()==='es'?tk.catEs:tk.catEn)+(done?'<span class="solved" style="margin-left:auto">'+ic('checkcircle')+' '+L('solvedTxt')+'</span>':'')+'</div>';
-  h+='<h3 style="margin-top:12px">'+esc(lang()==='es'?tk.titleEs:tk.titleEn)+'</h3>';
+  h+='<h3 aria-level="2" style="margin-top:12px">'+esc(lang()==='es'?tk.titleEs:tk.titleEn)+'</h3>';
   h+='<p class="muted">'+esc(lang()==='es'?tk.taskEs:tk.taskEn)+'</p>';
   h+='<details class="disc"><summary>'+ic('chevron','chev')+L('hint')+'</summary><p class="muted" style="margin:4px 0 0 26px">'+esc(lang()==='es'?tk.hintEs:tk.hintEn)+'</p></details>';
   h+='<details class="disc"><summary>'+ic('chevron','chev')+L('solution')+'</summary><div style="margin-top:6px">'+tk.cmd.split('\n').map(function(c){return codeBlock(c);}).join('')+termBlock(tk.out)+'</div></details>';
@@ -251,7 +251,7 @@ function toast(msg,ok){var t=el('toast');t.className='toast'+(ok?' ok':'');t.inn
 
 // ---------- settings modal ----------
 function openSettings(){
- var h='<div class="modal"><h3>'+ic('settings')+' '+L('settings')+'</h3>';
+ var h='<div class="modal"><h3 aria-level="2">'+ic('settings')+' '+L('settings')+'</h3>';
  h+='<div class="row"><span>'+L('theme')+'</span><div class="seg"><button data-th="light" class="'+(state.theme==='light'?'on':'')+'">'+ic('sun')+' '+L('light')+'</button><button data-th="dark" class="'+(state.theme==='dark'?'on':'')+'">'+ic('moon')+' '+L('dark')+'</button></div></div>';
  h+='<div class="row"><span>'+L('language')+'</span><div class="seg"><button data-lg="es" class="'+(lang()==='es'?'on':'')+'">ES</button><button data-lg="en" class="'+(lang()==='en'?'on':'')+'">EN</button></div></div>';
  h+='<div class="row"><span>'+L('accent')+'</span>'+accentsHTML()+'</div>';
@@ -266,11 +266,11 @@ function openSettings(){
 function setLang(l){state.lang=l;save();applyPrefs();paintTop();renderAll();}
 function openHelp(){
  var k=[['Enter',tx('Ejecutar el comando','Run the command')],['Shift + Enter',tx('Otra línea','New line')],['↑ ↓',tx('Comandos anteriores','Previous commands')],['Tab',tx('Completar una --opción','Complete an --option')],['Ctrl + C',tx('Cancelar la línea','Cancel the line')],['Ctrl + L',tx('Limpiar la pantalla','Clear the screen')],['Ctrl / ⌘ + K',L('ksSearch')],['Esc',L('ksEsc')]];
- openModal('<div class="modal"><h3>'+ic('help')+' '+L('help')+'</h3><p class="muted">'+tx('Teclea el comando en la terminal. Debajo, cada pieza se explica mientras escribes. Si fallas, te digo qué falta o qué sobra; a la segunda se abre una pista.','Type the command in the terminal. Below it, each piece is explained as you type. If you miss, you are told what is missing or extra; on the second miss a hint opens.')+'</p>'+k.map(function(x){return '<div class="row tight"><span>'+x[1]+'</span><kbd>'+x[0]+'</kbd></div>';}).join('')+'<div class="row"><span></span><button class="btn sec" data-close="1">'+L('close')+'</button></div></div>');
+ openModal('<div class="modal"><h3 aria-level="2">'+ic('help')+' '+L('help')+'</h3><p class="muted">'+tx('Teclea el comando en la terminal. Debajo, cada pieza se explica mientras escribes. Si fallas, te digo qué falta o qué sobra; a la segunda se abre una pista.','Type the command in the terminal. Below it, each piece is explained as you type. If you miss, you are told what is missing or extra; on the second miss a hint opens.')+'</p>'+k.map(function(x){return '<div class="row tight"><span>'+x[1]+'</span><kbd>'+x[0]+'</kbd></div>';}).join('')+'<div class="row"><span></span><button class="btn sec" data-close="1">'+L('close')+'</button></div></div>');
  el('modal').querySelector('[data-close]').onclick=closeModal;
 }
 function openReset(){
- openModal('<div class="modal"><h3>'+ic('trash')+' '+L('reset')+'</h3><p class="muted">'+L('resetAsk')+'</p><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px"><button class="btn ter" data-close="1">'+L('no')+'</button><button class="btn pri" data-doreset="1" style="background:#d9534f">'+L('yes')+'</button></div></div>');
+ openModal('<div class="modal"><h3 aria-level="2">'+ic('trash')+' '+L('reset')+'</h3><p class="muted">'+L('resetAsk')+'</p><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px"><button class="btn ter" data-close="1">'+L('no')+'</button><button class="btn pri" data-doreset="1" style="background:#d9534f">'+L('yes')+'</button></div></div>');
  el('modal').querySelector('[data-close]').onclick=closeModal;
  el('modal').querySelector('[data-doreset]').onclick=function(){state.solved={};state.xp=0;['done','tries','hints','activity','dojo','plan','seenSol'].forEach(function(k){state[k]={};});save();closeModal();renderAll();toast(lang()==='es'?'Progreso reiniciado':'Progress reset',true);};
 }
@@ -289,7 +289,7 @@ function closeSide(){el('side').classList.remove('open');el('scrim').classList.r
 // ---------- init ----------
 function paintTop(){
  el('sbtn-lbl').textContent=L('search');el('btn-lang').textContent=lang()==='es'?'EN':'ES';
- var t={'btn-lang':tx('Switch to English','Cambiar a español'),'btn-help':L('help'),'btn-set':L('settings'),'btn-menu':tx('Menú','Menu'),'sbtn':L('search')};
+ var t={'btn-lang':tx('EN · Switch to English','ES · Cambiar a español'),'btn-help':L('help'),'btn-set':L('settings'),'btn-menu':tx('Menú','Menu'),'sbtn':L('search')+' Ctrl K'};
  Object.keys(t).forEach(function(k){el(k).setAttribute('aria-label',t[k]);el(k).title=t[k];});paintProfile();
 }
 function init(){

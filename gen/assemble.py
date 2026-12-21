@@ -24,9 +24,9 @@ shell = '''<!doctype html>
 <a class="skip" href="#main">Saltar al contenido</a>
 <header class="top">
   <button class="iconbtn hamb" id="btn-menu">__MENU__</button>
-  <a class="brand" href="#/home"><span class="logo">__LOGO__</span><span class="brand-t">Lab&nbsp;curl</span></a>
+  <a class="brand" href="#/home" aria-label="Lab curl"><span class="logo">__LOGO__</span><span class="brand-t">Lab&nbsp;curl</span></a>
   <div class="grow"></div>
-  <button class="searchbtn" id="sbtn">__SEARCH__<span class="lbl" id="sbtn-lbl"></span><kbd>Ctrl K</kbd></button>
+  <button class="searchbtn" id="sbtn">__SEARCH__<span class="lbl" id="sbtn-lbl"></span> <kbd>Ctrl K</kbd></button>
   <button class="iconbtn txt" id="btn-lang"></button>
   <button class="iconbtn" id="btn-theme"></button>
   <button class="iconbtn" id="btn-help">__HELP__</button>

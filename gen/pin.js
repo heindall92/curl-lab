@@ -209,7 +209,7 @@ function taskCard(t) {
   var n = t.tasks.length, d = t.tasks.filter(function (x) { return x.done; }).length, pct = n ? Math.round(d / n * 100) : 0;
   var st = { todo: [tx('Sin empezar', 'Not started'), 'todo'], doing: [tx('En curso', 'In progress'), 'doing'], done: [tx('Hecho', 'Done'), 'done'] }[t.status];
   var rowH = 38;
-  var h = '<article class="ptask" data-task="' + t.id + '"><header class="ptask__head"><span class="ptask__ic">' + ic(t.icon || 'list') + '</span><div class="ptask__ttl"><h3>' + esc(t.title) + '</h3>' + (t.sub ? '<p>' + esc(t.sub) + '</p>' : '') + '</div></header>';
+  var h = '<article class="ptask" data-task="' + t.id + '"><header class="ptask__head"><span class="ptask__ic">' + ic(t.icon || 'list') + '</span><div class="ptask__ttl"><h3 aria-level="2">' + esc(t.title) + '</h3>' + (t.sub ? '<p>' + esc(t.sub) + '</p>' : '') + '</div></header>';
   h += '<div class="ptask__meta"><span class="ptask__pill ptask__pill--' + st[1] + '" title="' + esc(tx('Estado del módulo', 'Module status')) + '"><i></i>' + st[0] + '</span>' + (t.prio ? '<span class="ptask__pill ptask__pill--prio" title="' + esc(tx('Tiempo estimado', 'Estimated time')) + '">' + ic('clock') + esc(t.prio) + '</span>' : '') +
     '<span class="ptask__prog' + (d === n && n ? ' full' : '') + '" title="' + esc(tx('Ejercicios resueltos', 'Exercises solved')) + '">' + ic('checkcircle') + '<b data-count="' + d + '">' + d + '</b>/' + n + '<span class="ptask__bar"><i style="width:' + pct + '%"></i></span></span></div>';
   // árbol: tronco que baja y se curva hacia la última fila, una rama por casilla
@@ -233,11 +233,11 @@ function calendarCard(opts) {
   var h = '<div class="pcal" id="' + opts.id + '"><div class="pcal__top"><div><div class="pcal__num" aria-hidden="true">' + String(sel.getDate()).split('').map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>' +
     '<div class="pcal__month"><button class="pcal__nav" data-mv="-1" aria-label="' + tx('Mes anterior', 'Previous month') + '">' + ic('chevronl') + '</button><span>' + MONTHS[lang()][m] + ' ' + y + '</span><button class="pcal__nav" data-mv="1" aria-label="' + tx('Mes siguiente', 'Next month') + '">' + ic('chevron') + '</button></div></div>' +
     '<div class="pcal__bar" title="' + esc(tx('Cuánto del mes ha pasado', 'How far through the month')) + '"><i style="width:' + pct + '%"></i></div></div>';
-  h += '<div class="pcal__grid" role="grid" aria-label="' + esc(MONTHS[lang()][m] + ' ' + y) + '">' + DOW[lang()].map(function (d) { return '<span class="pcal__dow" aria-hidden="true">' + d + '</span>'; }).join('');
+  h += '<div class="pcal__grid" role="group" aria-label="' + esc(MONTHS[lang()][m] + ' ' + y) + '">' + DOW[lang()].map(function (d) { return '<span class="pcal__dow" aria-hidden="true">' + d + '</span>'; }).join('');
   for (var i = 0; i < lead; i++) h += '<span></span>';
   for (var dd = 1; dd <= days; dd++) {
     var ds = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(dd).padStart(2, '0'), n = (opts.marks || {})[ds] || 0;
-    h += '<button class="pcal__day' + (ds === today ? ' today' : '') + (dd === sel.getDate() ? ' sel' : '') + (n ? ' has' : '') + '" data-d="' + ds + '" role="gridcell" aria-selected="' + (dd === sel.getDate()) + '" aria-label="' + dd + ' ' + MONTHS[lang()][m] + (n ? ' · ' + n + ' ' + tx('ejercicios', 'exercises') : '') + '"' + (n ? ' style="--heat:' + Math.min(1, .25 + n / 8) + '"' : '') + '>' + dd + '</button>';
+    h += '<button class="pcal__day' + (ds === today ? ' today' : '') + (dd === sel.getDate() ? ' sel' : '') + (n ? ' has' : '') + '" data-d="' + ds + '" aria-pressed="' + (dd === sel.getDate()) + '" aria-label="' + dd + ' ' + MONTHS[lang()][m] + (n ? ' · ' + n + ' ' + tx('ejercicios', 'exercises') : '') + '"' + (n ? ' style="--heat:' + Math.min(1, .25 + n / 8) + '"' : '') + '>' + dd + '</button>';
   }
   return h + '<span class="pcal__square" aria-hidden="true"></span></div></div>';
 }
@@ -247,7 +247,7 @@ function calendarWire(root, opts) {
   function placeSq(instant) { var s = grid.querySelector('.pcal__day.sel'); if (!s) { sq.style.opacity = 0; return; } if (instant) sq.style.transition = 'none'; sq.style.opacity = 1; sq.style.width = s.offsetWidth + 'px'; sq.style.height = s.offsetHeight + 'px'; sq.style.transform = 'translate(' + s.offsetLeft + 'px,' + s.offsetTop + 'px)'; if (instant) requestAnimationFrame(function () { sq.style.transition = ''; }); }
   grid.addEventListener('click', function (e) {
     var b = e.target.closest('[data-d]'); if (!b) return;
-    grid.querySelectorAll('.pcal__day').forEach(function (x) { x.classList.toggle('sel', x === b); x.setAttribute('aria-selected', String(x === b)); });
+    grid.querySelectorAll('.pcal__day').forEach(function (x) { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', String(x === b)); });
     placeSq(false);
     var num = root.querySelector('.pcal__num'), d = b.getAttribute('data-d').split('-')[2].replace(/^0/, '');
     num.innerHTML = d.split('').map(function (c) { return '<span>' + c + '</span>'; }).join('');
@@ -269,8 +269,8 @@ function calendarWire(root, opts) {
 /* dropZone(id, label) → HTML; dropWire(root, onFile(text, name)) */
 function dropZone(id, label, hint) {
   var rings = ''; for (var i = 0; i < 8; i++) rings += '<span class="pdz__ring" style="--i:' + i + '"></span>';
-  return '<div class="pdz" id="' + id + '" tabindex="0" role="button" aria-label="' + esc(label) + '"><div class="pdz__hole">' + rings + '<span class="pdz__core"></span></div>' +
-    '<div class="pdz__txt"><b>' + esc(label) + '</b><span>' + esc(hint) + '</span></div><div class="pdz__pill" aria-live="polite"><span class="pdz__spin"></span><svg class="pdz__ok" viewBox="0 0 20 20"><path d="M5.5 10.5l3 3 6-6.5"/></svg><span class="pdz__name"></span></div><input type="file" accept=".sh,.txt,.md,.log,.bash_history,.zsh_history,text/*" hidden></div>';
+  return '<div class="pdz" id="' + id + '" tabindex="0" role="button"><div class="pdz__hole">' + rings + '<span class="pdz__core"></span></div>' +
+    '<div class="pdz__txt"><b>' + esc(label) + '</b> <span>' + esc(hint) + '</span></div><div class="pdz__pill" aria-live="polite"><span class="pdz__spin"></span><svg class="pdz__ok" viewBox="0 0 20 20"><path d="M5.5 10.5l3 3 6-6.5"/></svg><span class="pdz__name"></span></div><input type="file" accept=".sh,.txt,.md,.log,.bash_history,.zsh_history,text/*" hidden></div>';
 }
 function dropWire(root, onFile) {
   if (!root) return;

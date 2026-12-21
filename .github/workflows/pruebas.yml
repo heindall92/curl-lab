@@ -1,0 +1,36 @@
+name: Pruebas
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  motor:
+    runs-on: ubuntu-24.04        # trae curl 8.5, la versión que imita el lab
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: index.html y docs al día
+        run: |
+          (cd gen && python3 build.py && python3 assemble.py)
+          git diff --exit-code --stat -- index.html
+          node gen/docs.cjs --check
+      - run: node tests/exercises.test.cjs
+      - run: node tests/explain.test.cjs
+      - run: node tests/diff_real_curl.cjs
+  navegador:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save --no-audit --no-fund playwright@1.63.0 axe-core@4.14.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/ui.test.cjs
+      - run: node tests/a11y.test.cjs
