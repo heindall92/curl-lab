@@ -279,7 +279,7 @@ var modalBack=null;
 function openModal(html){var m=el('modalbg');if(!m.classList.contains('show'))modalBack=document.activeElement;m.innerHTML=html;m.classList.add('show');var d=m.firstChild;d.id='modal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');var t=d.querySelector('h3');if(t){t.id='modal-t';d.setAttribute('aria-labelledby','modal-t');}
  var f=d.querySelectorAll('button,input,a[href]');if(f.length)f[f.length-1].focus();
  d.onkeydown=function(e){if(e.key!=='Tab')return;var f=d.querySelectorAll('button,input,a[href]'),a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}};}
-function closeModal(byRoute){var m=el('modalbg');if(!m.classList.contains('show'))return;m.classList.remove('show');if(!state.welcomed&&!byRoute){state.welcomed=1;save();}if(modalBack&&modalBack.focus)modalBack.focus();}
+function closeModal(byRoute){var m=el('modalbg');if(!m.classList.contains('show'))return;m.classList.remove('show');if(!state.welcomed&&byRoute!==true){state.welcomed=1;save();}if(modalBack&&modalBack.focus)modalBack.focus();}
 
 function renderAll(){renderSide();renderMain();}
 
