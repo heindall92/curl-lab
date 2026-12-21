@@ -1,40 +1,47 @@
 # -*- coding: utf-8 -*-
 import io
 css=open('styles.css',encoding='utf-8').read()
-appjs=open('app.js',encoding='utf-8').read()
+css+=open('practice.css',encoding='utf-8').read()
+def src(*names): return '\n'.join(open(n,encoding='utf-8').read() for n in names)
+sim=src('sim/engine.js','sim/server.js','sim/exercises.js','sim/explain.js')
+appjs='(function(){\n"use strict";\n'+src('app.js','pin.js','practice.js')+'\ninit();\n})();'
 data=open('data.json',encoding='utf-8').read()
 
 ICON = '<svg class="ic" viewBox="0 0 24 24"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>'
 
 shell = '''<!doctype html>
-<html lang="es" data-theme="dark" data-accent="blue">
+<html lang="es" data-theme="dark" data-accent="crimson">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<title>Lab curl · eWPT · OWASP Top 10 &amp; WSTG</title>
+<title>Lab curl · aprende curl tecleándolo</title>
+<meta name="description" content="Laboratorio sin conexión para aprender curl: terminal simulada, ejercicios corregidos y un Dojo con flags.">
+<script>/* tema, idioma y acento antes de pintar */try{var s=JSON.parse(localStorage.getItem('curl-lab-ewpt-v1')||'{}'),r=document.documentElement;if(s.theme)r.setAttribute('data-theme',s.theme);if(s.accent)r.setAttribute('data-accent',s.accent);if(s.lang)r.lang=s.lang}catch(e){}</script>
 <style>__CSS__</style>
 </head>
 <body>
+<a class="skip" href="#main">Saltar al contenido</a>
 <header class="top">
-  <button class="iconbtn hamb" id="btn-menu" aria-label="Menú">__MENU__</button>
-  <div class="brand"><span class="logo">__LOGO__</span><span>Lab&nbsp;curl <small>eWPT</small></span></div>
+  <button class="iconbtn hamb" id="btn-menu">__MENU__</button>
+  <a class="brand" href="#/home" aria-label="Lab curl"><span class="logo">__LOGO__</span><span class="brand-t">Lab&nbsp;curl</span></a>
   <div class="grow"></div>
-  <button class="searchbtn" id="sbtn" aria-label="Buscar">__SEARCH__<span class="lbl" id="sbtn-lbl">Buscar…</span><kbd>Ctrl K</kbd></button>
-  <span class="offbadge" title="Funciona sin conexión">__WIFI__<span>Offline</span></span>
-  <button class="iconbtn" id="btn-help" aria-label="Ayuda">__HELP__</button>
-  <button class="iconbtn" id="btn-keys" aria-label="Atajos">__KEYS__</button>
-  <button class="iconbtn" id="btn-set" aria-label="Ajustes">__SET__</button>
+  <button class="searchbtn" id="sbtn">__SEARCH__<span class="lbl" id="sbtn-lbl"></span> <kbd>Ctrl K</kbd></button>
+  <button class="iconbtn txt" id="btn-lang"></button>
+  <button class="iconbtn" id="btn-theme"></button>
+  <button class="iconbtn" id="btn-help">__HELP__</button>
+  <button class="iconbtn" id="btn-set">__SET__</button>
+  <button class="avatar" id="btn-prof"></button>
 </header>
 <div class="layout">
   <nav class="side" id="side"></nav>
-  <main class="main" id="main"></main>
+  <main class="main" id="main" tabindex="-1"></main>
 </div>
 <div class="scrim" id="scrim"></div>
-<div class="ov" id="ov"><div class="palette"><div class="pin">__SEARCH2__<input id="pin" type="text" placeholder="Buscar ejercicios, auditorías, WSTG…" autocomplete="off"></div><div class="presults" id="pres"></div></div></div>
 <div class="modal-bg" id="modalbg"></div>
 <div class="toast" id="toast"></div>
 <script>window.DATA=__DATA__;</script>
+<script>__SIM__</script>
 <script>__APP__</script>
 </body>
 </html>'''
@@ -51,9 +58,13 @@ icons={
  'SET':'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.3l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2.3-1.3l-.3-2.5H9.3L9 5.2a7 7 0 0 0-2.3 1.3l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 4.3 12c0 .4 0 .9.1 1.3l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2.3 1.3l.3 2.5h4.4l.3-2.5a7 7 0 0 0 2.3-1.3l2.3 1 2-3.4-2-1.5c.1-.4.1-.9.1-1.3z"/>',
 }
 data_safe=data.replace('<','\\u003c').replace('>','\\u003e')
-html=shell.replace('__CSS__',css).replace('__APP__',appjs).replace('__DATA__',data_safe)
+html=shell
 for k,v in icons.items():
     html=html.replace('__'+k+'__', svg(v))
+# un </script> dentro del código cerraría la etiqueta antes de tiempo
+js=lambda t: t.replace('</script','<\\/script')
+for k,v in (('CSS',css),('DATA',data_safe),('SIM',js(sim)),('APP',js(appjs))):
+    html=html.replace('__'+k+'__', v)
 
 open('../index.html','w',encoding='utf-8').write(html)
 print('index.html bytes:', len(html.encode('utf-8')))

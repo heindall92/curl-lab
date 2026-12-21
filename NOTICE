@@ -1,0 +1,16 @@
+Lab de curl
+Copyright (c) Yoandy Ramírez Delgado. Licencia MIT (ver LICENSE).
+
+Este proyecto incluye código adaptado de terceros:
+
+Pin UI — https://github.com/shadcn-labs/Pin-UI
+MIT License, Copyright (c) Rachit Thakur
+Adaptado a JavaScript sin dependencias en gen/pin.js y gen/practice.css:
+theme-switch, search-card, dynamic-drop-zone, task-card, calendar-card, liquid-tabs.
+
+Lucide — https://lucide.dev
+ISC License, Copyright (c) Lucide Contributors
+Iconos de la interfaz y del README.
+
+curl es un proyecto independiente de Daniel Stenberg y colaboradores (https://curl.se).
+Este laboratorio imita su salida con fines educativos y no está afiliado a él.
